@@ -6,14 +6,50 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		8930E41F2F1A902E00529F02 /* ImageProcessing in Frameworks */ = {isa = PBXBuildFile; productRef = 8930E41E2F1A902E00529F02 /* ImageProcessing */; };
+		8930E4222F1A904F00529F02 /* FeatureGallery in Frameworks */ = {isa = PBXBuildFile; productRef = 8930E4212F1A904F00529F02 /* FeatureGallery */; };
+		8930E4252F1A905A00529F02 /* FeatureEditor in Frameworks */ = {isa = PBXBuildFile; productRef = 8930E4242F1A905A00529F02 /* FeatureEditor */; };
+		89TEST0012F1B000000529F02 /* ImageProcessing in Frameworks */ = {isa = PBXBuildFile; productRef = 89TEST0022F1B000000529F02 /* ImageProcessing */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		89TEST0032F1B000000529F02 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8930E3FC2F1A8E8A00529F02 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8930E4032F1A8E8A00529F02;
+			remoteInfo = DungeonSynthAlchemy;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		8930E4042F1A8E8A00529F02 /* DungeonSynthAlchemy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DungeonSynthAlchemy.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		89TEST0042F1B000000529F02 /* DungeonSynthAlchemyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DungeonSynthAlchemyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8930E47B2F1AC3BA00529F02 /* Exceptions for "DungeonSynthAlchemy" folder in "DungeonSynthAlchemy" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 8930E4032F1A8E8A00529F02 /* DungeonSynthAlchemy */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		8930E4062F1A8E8A00529F02 /* DungeonSynthAlchemy */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8930E47B2F1AC3BA00529F02 /* Exceptions for "DungeonSynthAlchemy" folder in "DungeonSynthAlchemy" target */,
+			);
 			path = DungeonSynthAlchemy;
+			sourceTree = "<group>";
+		};
+		89TEST0052F1B000000529F02 /* DungeonSynthAlchemyTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DungeonSynthAlchemyTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +59,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8930E4252F1A905A00529F02 /* FeatureEditor in Frameworks */,
+				8930E4222F1A904F00529F02 /* FeatureGallery in Frameworks */,
+				8930E41F2F1A902E00529F02 /* ImageProcessing in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		89TEST0062F1B000000529F02 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				89TEST0012F1B000000529F02 /* ImageProcessing in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +80,7 @@
 			isa = PBXGroup;
 			children = (
 				8930E4062F1A8E8A00529F02 /* DungeonSynthAlchemy */,
+				89TEST0052F1B000000529F02 /* DungeonSynthAlchemyTests */,
 				8930E4052F1A8E8A00529F02 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				8930E4042F1A8E8A00529F02 /* DungeonSynthAlchemy.app */,
+				89TEST0042F1B000000529F02 /* DungeonSynthAlchemyTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -65,10 +114,37 @@
 			);
 			name = DungeonSynthAlchemy;
 			packageProductDependencies = (
+				8930E41E2F1A902E00529F02 /* ImageProcessing */,
+				8930E4212F1A904F00529F02 /* FeatureGallery */,
+				8930E4242F1A905A00529F02 /* FeatureEditor */,
 			);
 			productName = DungeonSynthAlchemy;
 			productReference = 8930E4042F1A8E8A00529F02 /* DungeonSynthAlchemy.app */;
 			productType = "com.apple.product-type.application";
+		};
+		89TEST0072F1B000000529F02 /* DungeonSynthAlchemyTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 89TEST0082F1B000000529F02 /* Build configuration list for PBXNativeTarget "DungeonSynthAlchemyTests" */;
+			buildPhases = (
+				89TEST0092F1B000000529F02 /* Sources */,
+				89TEST0062F1B000000529F02 /* Frameworks */,
+				89TEST000A2F1B000000529F02 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				89TEST000B2F1B000000529F02 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				89TEST0052F1B000000529F02 /* DungeonSynthAlchemyTests */,
+			);
+			name = DungeonSynthAlchemyTests;
+			packageProductDependencies = (
+				89TEST0022F1B000000529F02 /* ImageProcessing */,
+			);
+			productName = DungeonSynthAlchemyTests;
+			productReference = 89TEST0042F1B000000529F02 /* DungeonSynthAlchemyTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +159,10 @@
 					8930E4032F1A8E8A00529F02 = {
 						CreatedOnToolsVersion = 26.1.1;
 					};
+					89TEST0072F1B000000529F02 = {
+						CreatedOnToolsVersion = 26.1.1;
+						TestTargetID = 8930E4032F1A8E8A00529F02;
+					};
 				};
 			};
 			buildConfigurationList = 8930E3FF2F1A8E8A00529F02 /* Build configuration list for PBXProject "DungeonSynthAlchemy" */;
@@ -94,18 +174,31 @@
 			);
 			mainGroup = 8930E3FB2F1A8E8A00529F02;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8930E41D2F1A902E00529F02 /* XCLocalSwiftPackageReference "Packages/ImageProcessing" */,
+				8930E4202F1A904F00529F02 /* XCLocalSwiftPackageReference "Packages/FeatureGallery" */,
+				8930E4232F1A905A00529F02 /* XCLocalSwiftPackageReference "Packages/FeatureEditor" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 8930E4052F1A8E8A00529F02 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				8930E4032F1A8E8A00529F02 /* DungeonSynthAlchemy */,
+				89TEST0072F1B000000529F02 /* DungeonSynthAlchemyTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		8930E4022F1A8E8A00529F02 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		89TEST000A2F1B000000529F02 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +215,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		89TEST0092F1B000000529F02 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		89TEST000B2F1B000000529F02 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8930E4032F1A8E8A00529F02 /* DungeonSynthAlchemy */;
+			targetProxy = 89TEST0032F1B000000529F02 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		8930E40D2F1A8E8B00529F02 /* Debug */ = {
@@ -259,7 +367,12 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DungeonSynthAlchemy/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Allow saving processed images to your photo library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Allow access to your photo library to import images for retro effects processing.";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -269,11 +382,14 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -291,7 +407,12 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DungeonSynthAlchemy/Info.plist;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Allow saving processed images to your photo library.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Allow access to your photo library to import images for retro effects processing.";
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -301,11 +422,61 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		89TEST000C2F1B000000529F02 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5825FNC3Y6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Unemployed.DungeonSynthAlchemyTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DungeonSynthAlchemy.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DungeonSynthAlchemy";
+			};
+			name = Debug;
+		};
+		89TEST000D2F1B000000529F02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5825FNC3Y6;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = Unemployed.DungeonSynthAlchemyTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DungeonSynthAlchemy.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DungeonSynthAlchemy";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -330,7 +501,50 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		89TEST0082F1B000000529F02 /* Build configuration list for PBXNativeTarget "DungeonSynthAlchemyTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				89TEST000C2F1B000000529F02 /* Debug */,
+				89TEST000D2F1B000000529F02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8930E41D2F1A902E00529F02 /* XCLocalSwiftPackageReference "Packages/ImageProcessing" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ImageProcessing;
+		};
+		8930E4202F1A904F00529F02 /* XCLocalSwiftPackageReference "Packages/FeatureGallery" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FeatureGallery;
+		};
+		8930E4232F1A905A00529F02 /* XCLocalSwiftPackageReference "Packages/FeatureEditor" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FeatureEditor;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8930E41E2F1A902E00529F02 /* ImageProcessing */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ImageProcessing;
+		};
+		8930E4212F1A904F00529F02 /* FeatureGallery */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FeatureGallery;
+		};
+		8930E4242F1A905A00529F02 /* FeatureEditor */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FeatureEditor;
+		};
+		89TEST0022F1B000000529F02 /* ImageProcessing */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ImageProcessing;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 8930E3FC2F1A8E8A00529F02 /* Project object */;
 }

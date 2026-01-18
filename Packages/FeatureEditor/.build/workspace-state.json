@@ -1,0 +1,41 @@
+{
+  "object" : {
+    "artifacts" : [
+
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "designsystem",
+          "kind" : "fileSystem",
+          "location" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem",
+          "name" : "DesignSystem"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem"
+        },
+        "subpath" : "designsystem"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "imageprocessing",
+          "kind" : "fileSystem",
+          "location" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing",
+          "name" : "ImageProcessing"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing"
+        },
+        "subpath" : "imageprocessing"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}

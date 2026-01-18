@@ -1,0 +1,12 @@
+{
+  "": {
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/.build/arm64-apple-macosx/debug/FeatureGalleryTests.build/master.swiftdeps"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/Tests/FeatureGalleryTests/FeatureGalleryTests.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/.build/arm64-apple-macosx/debug/FeatureGalleryTests.build/FeatureGalleryTests.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/.build/arm64-apple-macosx/debug/FeatureGalleryTests.build/FeatureGalleryTests.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/.build/arm64-apple-macosx/debug/FeatureGalleryTests.build/FeatureGalleryTests~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/.build/arm64-apple-macosx/debug/FeatureGalleryTests.build/FeatureGalleryTests.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureGallery/.build/arm64-apple-macosx/debug/FeatureGalleryTests.build/FeatureGalleryTests.dia"
+  }
+}
