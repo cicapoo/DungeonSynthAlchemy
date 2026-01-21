@@ -209,7 +209,7 @@ public struct GalleryView: View {
           ScrollView {
             let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
             LazyVGrid(columns: columns, spacing: 2) {
-              ForEach(Array(library.assets.enumerated()), id: \.element.localIdentifier) { index, asset in
+              ForEach(Array(library.assets.enumerated()), id: \.offset) { index, asset in
                 Button {
                   let selectedID = asset.localIdentifier
                   withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {

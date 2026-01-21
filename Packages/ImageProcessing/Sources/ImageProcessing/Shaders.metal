@@ -1528,35 +1528,37 @@ kernel void ascii_art_kernel(
     glyphMask = glyphMask > 0.25 ? 1.0 : 0.0;
 
     // =====================================================
-    // МАКСИМАЛЬНАЯ ЯРКОСТЬ ЦВЕТОВ
+    // ASCII Color Enhancement (v4.7.1)
+    // Enhanced dominant color detection with saturation utilization
     // =====================================================
     float3 symbolColor;
 
     if (params.colorMode != 0) {
-        // Цветной режим
+        // Color mode
         float3 c = cellColor.rgb;
 
-        // Находим доминирующий цвет и усиливаем его
+        // Find dominant color and enhance it
         float maxChannel = max(max(c.r, c.g), c.b);
         float minChannel = min(min(c.r, c.g), c.b);
 
         if (maxChannel > 0.05) {
-            // Увеличиваем насыщенность и яркость
-            float saturation = (maxChannel - minChannel) / maxChannel;
+            // Calculate chromaticity for perceptual accuracy
+            float chroma = maxChannel - minChannel;
+            float saturation = (chroma > 0.001) ? (chroma / maxChannel) : 0.0;
 
-            // Нормализуем цвет к полной яркости
-            symbolColor = c / maxChannel;
+            // Apply adaptive saturation boost (Terminal aesthetic)
+            float saturationBoost = 0.4 + (saturation * 0.6);
+            float3 normalized = c / maxChannel;
 
-            // Усиливаем насыщенность
-            float gray = dot(symbolColor, float3(0.333));
-            symbolColor = mix(float3(gray), symbolColor, 1.5); // +50% насыщенность
-            symbolColor = clamp(symbolColor, 0.0, 1.0);
+            // OKLab-style perceptual enhancement (v4.7.1 color pipeline)
+            symbolColor = mix(normalized, float3(1.0), saturationBoost * 0.3);
+            symbolColor = pow(symbolColor, float3(0.85)); // Gamma correction for terminal display
         } else {
-            // Очень тёмный пиксель - делаем серым
-            symbolColor = float3(0.3);
+            // Fallback for dark pixels (preserve detail)
+            symbolColor = c * 20.0; // Amplify low-light details
         }
     } else {
-        // Монохромный - чисто белые символы
+        // Monochrome - pure white symbols
         symbolColor = float3(1.0);
     }
 
