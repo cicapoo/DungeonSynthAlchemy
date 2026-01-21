@@ -1,0 +1,752 @@
+{
+  "builtTestProducts" : [
+    {
+      "binaryPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.xctest/Contents/MacOS/ImageProcessingPackageTests",
+      "packagePath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing",
+      "productName" : "ImageProcessingPackageTests"
+    }
+  ],
+  "copyCommands" : {
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing_ImageProcessing.bundle/DepthProcessor.metal" : {
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DepthProcessor.metal"
+        }
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing_ImageProcessing.bundle/DepthProcessor.metal"
+        }
+      ]
+    },
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing_ImageProcessing.bundle/ProceduralGenerator.metal" : {
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ProceduralGenerator.metal"
+        }
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing_ImageProcessing.bundle/ProceduralGenerator.metal"
+        }
+      ]
+    },
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing_ImageProcessing.bundle/Shaders.metal" : {
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Shaders.metal"
+        }
+      ],
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing_ImageProcessing.bundle/Shaders.metal"
+        }
+      ]
+    }
+  },
+  "explicitTargetDependencyImportCheckingMode" : {
+    "none" : {
+
+    }
+  },
+  "generatedSourceTargetSet" : [
+
+  ],
+  "pluginDescriptions" : [
+
+  ],
+  "swiftCommands" : {
+    "C.ImageProcessing-arm64-apple-macosx26.0-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/sources",
+      "importPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/AmbientLightManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DepthManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageGenerator.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageProcessor.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalDitherer.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/TextureResourceManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/DerivedSources/resource_bundle_accessor.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "virtual",
+          "name" : "<ImageProcessing-arm64-apple-macosx26.0-debug.module-resources>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "ImageProcessing",
+      "moduleOutputPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessing.swiftmodule",
+      "objects" : [
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/AmbientLightManager.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/DepthManager.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/ImageGenerator.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/ImageProcessor.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDitherer.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/Models.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/TextureResourceManager.swift.o",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/resource_bundle_accessor.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx10.13",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-Onone",
+        "-enable-testing",
+        "-j8",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE",
+        "-module-cache-path",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-emit-objc-header",
+        "-emit-objc-header-path",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/include/ImageProcessing-Swift.h",
+        "-swift-version",
+        "5",
+        "-Xfrontend",
+        "-experimental-lazy-typecheck",
+        "-Xfrontend",
+        "-experimental-skip-all-function-bodies",
+        "-Xfrontend",
+        "-experimental-allow-module-with-compiler-errors",
+        "-Xfrontend",
+        "-empty-abi-descriptor",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "imageprocessing"
+      ],
+      "outputFileMapPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessing.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : true,
+      "sources" : [
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/AmbientLightManager.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DepthManager.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageGenerator.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageProcessor.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalDitherer.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Models.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/TextureResourceManager.swift",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/DerivedSources/resource_bundle_accessor.swift"
+      ],
+      "tempsPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build",
+      "wholeModuleOptimization" : false
+    },
+    "C.ImageProcessingPackageTests-arm64-apple-macosx26.0-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/sources",
+      "importPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.derived/runner.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessingTests.swiftmodule"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "ImageProcessingPackageTests",
+      "moduleOutputPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessingPackageTests.swiftmodule",
+      "objects" : [
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/runner.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx10.13",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-Onone",
+        "-enable-testing",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-j8",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-emit-objc-header",
+        "-emit-objc-header-path",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/include/ImageProcessingPackageTests-Swift.h",
+        "-Xfrontend",
+        "-experimental-lazy-typecheck",
+        "-Xfrontend",
+        "-experimental-skip-all-function-bodies",
+        "-Xfrontend",
+        "-experimental-allow-module-with-compiler-errors",
+        "-Xfrontend",
+        "-empty-abi-descriptor",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "imageprocessing"
+      ],
+      "outputFileMapPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessingPackageTests.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : true,
+      "sources" : [
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.derived/runner.swift"
+      ],
+      "tempsPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build",
+      "wholeModuleOptimization" : false
+    },
+    "C.ImageProcessingTests-arm64-apple-macosx26.0-debug.module" : {
+      "executable" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "fileList" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build/sources",
+      "importPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "inputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Tests/ImageProcessingTests/ImageProcessingTests.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessing.swiftmodule"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build/sources"
+        }
+      ],
+      "isLibrary" : true,
+      "moduleName" : "ImageProcessingTests",
+      "moduleOutputPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessingTests.swiftmodule",
+      "objects" : [
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build/ImageProcessingTests.swift.o"
+      ],
+      "otherArguments" : [
+        "-target",
+        "arm64-apple-macosx14.0",
+        "-incremental",
+        "-enable-batch-mode",
+        "-serialize-diagnostics",
+        "-Onone",
+        "-enable-testing",
+        "-Xfrontend",
+        "-enable-cross-import-overlays",
+        "-j8",
+        "-DSWIFT_PACKAGE",
+        "-DDEBUG",
+        "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+        "-module-cache-path",
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+        "-parseable-output",
+        "-parse-as-library",
+        "-swift-version",
+        "5",
+        "-Xfrontend",
+        "-experimental-lazy-typecheck",
+        "-Xfrontend",
+        "-experimental-skip-all-function-bodies",
+        "-Xfrontend",
+        "-experimental-allow-module-with-compiler-errors",
+        "-Xfrontend",
+        "-empty-abi-descriptor",
+        "-plugin-path",
+        "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+        "-sdk",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-F",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-I",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-L",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+        "-g",
+        "-Xcc",
+        "-isysroot",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+        "-Xcc",
+        "-F",
+        "-Xcc",
+        "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+        "-Xcc",
+        "-fPIC",
+        "-Xcc",
+        "-g",
+        "-package-name",
+        "imageprocessing"
+      ],
+      "outputFileMapPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build/output-file-map.json",
+      "outputs" : [
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules/ImageProcessingTests.swiftmodule"
+        }
+      ],
+      "prepareForIndexing" : true,
+      "sources" : [
+        "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Tests/ImageProcessingTests/ImageProcessingTests.swift"
+      ],
+      "tempsPath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build",
+      "wholeModuleOptimization" : false
+    }
+  },
+  "swiftFrontendCommands" : {
+
+  },
+  "swiftTargetScanArgs" : {
+    "ImageProcessing" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "ImageProcessing",
+      "-package-name",
+      "imageprocessing",
+      "-c",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/AmbientLightManager.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DepthManager.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageGenerator.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageProcessor.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalDitherer.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Models.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/TextureResourceManager.swift",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/DerivedSources/resource_bundle_accessor.swift",
+      "-I",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "-target",
+      "arm64-apple-macosx10.13",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-Onone",
+      "-enable-testing",
+      "-j8",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE",
+      "-module-cache-path",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-emit-objc-header",
+      "-emit-objc-header-path",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/include/ImageProcessing-Swift.h",
+      "-swift-version",
+      "5",
+      "-Xfrontend",
+      "-experimental-lazy-typecheck",
+      "-Xfrontend",
+      "-experimental-skip-all-function-bodies",
+      "-Xfrontend",
+      "-experimental-allow-module-with-compiler-errors",
+      "-Xfrontend",
+      "-empty-abi-descriptor",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "imageprocessing",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ],
+    "ImageProcessingPackageTests" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "ImageProcessingPackageTests",
+      "-package-name",
+      "imageprocessing",
+      "-c",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.derived/runner.swift",
+      "-I",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "-target",
+      "arm64-apple-macosx10.13",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-Onone",
+      "-enable-testing",
+      "-Xfrontend",
+      "-enable-cross-import-overlays",
+      "-j8",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-emit-objc-header",
+      "-emit-objc-header-path",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/include/ImageProcessingPackageTests-Swift.h",
+      "-Xfrontend",
+      "-experimental-lazy-typecheck",
+      "-Xfrontend",
+      "-experimental-skip-all-function-bodies",
+      "-Xfrontend",
+      "-experimental-allow-module-with-compiler-errors",
+      "-Xfrontend",
+      "-empty-abi-descriptor",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "imageprocessing",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ],
+    "ImageProcessingTests" : [
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc",
+      "-module-name",
+      "ImageProcessingTests",
+      "-package-name",
+      "imageprocessing",
+      "-c",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Tests/ImageProcessingTests/ImageProcessingTests.swift",
+      "-I",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/Modules",
+      "-target",
+      "arm64-apple-macosx14.0",
+      "-incremental",
+      "-enable-batch-mode",
+      "-serialize-diagnostics",
+      "-Onone",
+      "-enable-testing",
+      "-Xfrontend",
+      "-enable-cross-import-overlays",
+      "-j8",
+      "-DSWIFT_PACKAGE",
+      "-DDEBUG",
+      "-DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE",
+      "-module-cache-path",
+      "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ModuleCache",
+      "-parseable-output",
+      "-parse-as-library",
+      "-swift-version",
+      "5",
+      "-Xfrontend",
+      "-experimental-lazy-typecheck",
+      "-Xfrontend",
+      "-experimental-skip-all-function-bodies",
+      "-Xfrontend",
+      "-experimental-allow-module-with-compiler-errors",
+      "-Xfrontend",
+      "-empty-abi-descriptor",
+      "-plugin-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-F",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-I",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-L",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib",
+      "-g",
+      "-Xcc",
+      "-isysroot",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.1.sdk",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks",
+      "-Xcc",
+      "-F",
+      "-Xcc",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/PrivateFrameworks",
+      "-Xcc",
+      "-fPIC",
+      "-Xcc",
+      "-g",
+      "-package-name",
+      "imageprocessing",
+      "-driver-use-frontend-path",
+      "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+    ]
+  },
+  "targetDependencyMap" : {
+    "ImageProcessing" : [
+
+    ],
+    "ImageProcessingPackageTests" : [
+      "ImageProcessingTests",
+      "ImageProcessing"
+    ],
+    "ImageProcessingTests" : [
+      "ImageProcessing"
+    ]
+  },
+  "testDiscoveryCommands" : {
+
+  },
+  "testEntryPointCommands" : {
+
+  },
+  "traitConfiguration" : {
+    "default" : {
+
+    }
+  },
+  "writeCommands" : {
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/AmbientLightManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DepthManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageGenerator.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageProcessor.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalDitherer.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Models.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/TextureResourceManager.swift"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/DerivedSources/resource_bundle_accessor.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessing.build/sources"
+    },
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.derived/runner.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingPackageTests.build/sources"
+    },
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build/sources" : {
+      "alwaysOutOfDate" : false,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<sources-file-list>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Tests/ImageProcessingTests/ImageProcessingTests.swift"
+        }
+      ],
+      "outputFilePath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/ImageProcessingTests.build/sources"
+    },
+    "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt" : {
+      "alwaysOutOfDate" : true,
+      "inputs" : [
+        {
+          "kind" : "virtual",
+          "name" : "<swift-get-version>"
+        },
+        {
+          "kind" : "file",
+          "name" : "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"
+        }
+      ],
+      "outputFilePath" : "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/index-build/arm64-apple-macosx/debug/swift-version--58304C5D6DBC2206.txt"
+    }
+  }
+}

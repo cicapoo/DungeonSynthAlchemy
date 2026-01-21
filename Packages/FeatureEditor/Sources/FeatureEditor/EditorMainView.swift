@@ -11,6 +11,13 @@
 import SwiftUI
 import UIKit
 
+// MARK: - Alert Item for Better UI Integration
+
+private struct AlertItem: Identifiable {
+    let id = UUID()
+    let message: String
+}
+
 // MARK: - Static Theme Colors (Performance)
 // Pre-computed to avoid hex parsing per frame
 
@@ -69,15 +76,15 @@ public struct EditorMainView: View {
                 processingOverlay
             }
         }
-        .alert("Error", isPresented: Binding(
-            get: { store.alertMessage != nil },
-            set: { if !$0 { store.alertMessage = nil } }
-        )) {
-            Button("OK") {
-                store.alertMessage = nil
-            }
-        } message: {
-            Text(store.alertMessage ?? "")
+        .alert(item: Binding(
+            get: { store.alertMessage != nil ? AlertItem(message: store.alertMessage!) : nil },
+            set: { if $0 == nil { store.alertMessage = nil } }
+        )) { alertItem in
+            Alert(
+                title: Text("Error"),
+                message: Text(alertItem.message),
+                dismissButton: .default(Text("OK"))
+            )
         }
     }
     

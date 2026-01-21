@@ -113,6 +113,14 @@ public final class ImageProcessor {
             ) ?? processedTexture
             processedTexture = glitchResult
 
+        case .bayerDither:
+            let bayerResult = metalDitherer.applyBayerDithering(
+                to: processedTexture,
+                settings: settings.bayerDitherSettings,
+                isPreview: settings.exportTime == nil // Use preview mode when not exporting
+            ) ?? processedTexture
+            processedTexture = bayerResult
+
         case .original, .vhs:
             // No additional processing for original or VHS (handled in post-effects)
             break
@@ -122,12 +130,30 @@ public final class ImageProcessor {
         for effectType in PostEffects.effectOrder {
             switch effectType {
             case .bloom where settings.postEffects.bloom.isEnabled:
-                if let bloomResult = metalDitherer.processBloom(
-                    inputTexture: processedTexture,
-                    bloomIntensity: settings.postEffects.bloom.intensity,
-                    bloomRadius: settings.postEffects.bloom.radius
+                if let bloomResult = metalDitherer.applyAdvancedBloom(
+                    to: processedTexture,
+                    settings: BloomSettings(
+                        isEnabled: settings.postEffects.bloom.isEnabled,
+                        threshold: settings.postEffects.bloom.threshold,
+                        intensity: settings.postEffects.bloom.intensity,
+                        blurRadius: settings.postEffects.bloom.blurRadius,
+                        blendAmount: settings.postEffects.bloom.blendAmount
+                    ),
+                    isPreview: settings.exportTime == nil
                 ) {
                     processedTexture = bloomResult
+                }
+
+            case .phosphorMask where settings.postEffects.phosphorMask.isEnabled:
+                if let phosphorMaskResult = metalDitherer.applyPhosphorMask(
+                    to: processedTexture,
+                    settings: PhosphorMaskSettings(
+                        isEnabled: settings.postEffects.phosphorMask.isEnabled,
+                        intensity: Float(settings.postEffects.phosphorMask.intensity),
+                        frequency: Float(settings.postEffects.phosphorMask.frequency)
+                    )
+                ) {
+                    processedTexture = phosphorMaskResult
                 }
 
             case .crt where settings.postEffects.crt.isEnabled:
@@ -162,6 +188,8 @@ public final class ImageProcessor {
                 continue
             }
         }
+
+
 
         if didDownscale,
            let upscaled = metalDitherer.applyDitherNearestUpscale(
@@ -203,8 +231,35 @@ extension MetalDitherer {
         let width = texture.width
         let height = texture.height
 
-        // Calculate bytes per row with proper alignment
-        let bytesPerPixel = 4 // BGRA8 = 4 bytes per pixel
+        // Calculate bytes per pixel based on actual texture format
+        let bytesPerPixel: Int
+        switch texture.pixelFormat {
+        case .bgra8Unorm, .bgra8Unorm_srgb, .rgba8Unorm, .rgba8Unorm_srgb:
+            bytesPerPixel = 4
+        case .rgba16Unorm, .rgba16Float:
+            bytesPerPixel = 8
+        case .rgba32Float:
+            bytesPerPixel = 16
+        case .r32Float:
+            bytesPerPixel = 4
+        default:
+            // Handle unknown pixel formats by attempting to calculate based on raw value
+            let rawValue = texture.pixelFormat.rawValue
+            if rawValue >= 70 && rawValue <= 85 {
+                // Likely 8-bit formats (BGRA8, RGBA8 variants)
+                bytesPerPixel = 4
+                print("[ImageProcessor] Handling unknown 8-bit pixel format \(rawValue) as 4 bytes per pixel")
+            } else if rawValue >= 100 && rawValue <= 120 {
+                // Likely 16-bit formats (RGBA16 variants)
+                bytesPerPixel = 8
+                print("[ImageProcessor] Handling unknown 16-bit pixel format \(rawValue) as 8 bytes per pixel")
+            } else {
+                print("[ImageProcessor] Unsupported pixel format: \(texture.pixelFormat) (raw value: \(rawValue))")
+                return nil
+            }
+        }
+
+        // Calculate bytes per row with proper alignment (Metal requires 64-byte alignment)
         let unalignedBytesPerRow = width * bytesPerPixel
         let alignment = 64
         let bytesPerRow = ((unalignedBytesPerRow + alignment - 1) / alignment) * alignment
@@ -216,7 +271,15 @@ extension MetalDitherer {
 
         // Copy texture data to buffer
         let region = MTLRegionMake2D(0, 0, width, height)
-        texture.getBytes(pixelData, bytesPerRow: bytesPerRow, from: region, mipmapLevel: 0)
+        do {
+            texture.getBytes(pixelData, bytesPerRow: bytesPerRow, from: region, mipmapLevel: 0)
+        } catch {
+            print("[ImageProcessor] Failed to read texture data: \(error)")
+            print("[ImageProcessor] Texture usage flags: \(texture.usage)")
+            print("[ImageProcessor] Texture pixel format: \(texture.pixelFormat)")
+            print("[ImageProcessor] Texture dimensions: \(width)x\(height)")
+            return nil
+        }
 
         // Create data object that manages its own memory
         let data = Data(bytesNoCopy: pixelData, count: bufferSize, deallocator: .none)
@@ -234,17 +297,78 @@ extension MetalDitherer {
             // RGBA: Alpha last, big endian byte order
             bitmapInfo = CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder32Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue)
             colorSpace = CGColorSpaceCreateDeviceRGB()
+        case .rgba16Unorm, .rgba16Float:
+            // 16-bit RGBA formats
+            bitmapInfo = CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder16Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue)
+            colorSpace = CGColorSpaceCreateDeviceRGB()
+        case .rgba32Float:
+            // 32-bit float RGBA
+            bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue)
+            colorSpace = CGColorSpaceCreateDeviceRGB()
+        case .r32Float:
+            // Single channel float
+            bitmapInfo = CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue)
+            colorSpace = CGColorSpaceCreateDeviceGray()
         default:
-            print("[ImageProcessor] Unsupported pixel format: \(texture.pixelFormat)")
-            return nil
+            // Fallback for unknown formats - assume RGB with premultiplied alpha
+            let rawValue = texture.pixelFormat.rawValue
+            if rawValue >= 70 && rawValue <= 85 {
+                // Likely 8-bit RGB formats
+                bitmapInfo = CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue)
+                colorSpace = CGColorSpaceCreateDeviceRGB()
+                print("[ImageProcessor] Using fallback RGB bitmap info for pixel format \(rawValue)")
+            } else if rawValue >= 100 && rawValue <= 120 {
+                // Likely 16-bit formats
+                bitmapInfo = CGBitmapInfo(rawValue: CGBitmapInfo.byteOrder16Big.rawValue | CGImageAlphaInfo.premultipliedLast.rawValue)
+                colorSpace = CGColorSpaceCreateDeviceRGB()
+                print("[ImageProcessor] Using fallback 16-bit RGB bitmap info for pixel format \(rawValue)")
+            } else {
+                print("[ImageProcessor] Unsupported pixel format for bitmap info: \(texture.pixelFormat) (raw value: \(rawValue))")
+                return nil
+            }
         }
 
-        // Create CGImage
+        // Create CGImage with format-appropriate parameters
+        let bitsPerComponent: Int
+        let bitsPerPixel: Int
+
+        switch texture.pixelFormat {
+        case .bgra8Unorm, .bgra8Unorm_srgb, .rgba8Unorm, .rgba8Unorm_srgb:
+            bitsPerComponent = 8
+            bitsPerPixel = 32
+        case .rgba16Unorm, .rgba16Float:
+            bitsPerComponent = 16
+            bitsPerPixel = 64
+        case .rgba32Float:
+            bitsPerComponent = 32
+            bitsPerPixel = 128
+        case .r32Float:
+            bitsPerComponent = 32
+            bitsPerPixel = 32
+        default:
+            // Fallback for unknown formats based on calculated bytes per pixel
+            let rawValue = texture.pixelFormat.rawValue
+            if rawValue >= 70 && rawValue <= 85 {
+                // Likely 8-bit RGB formats
+                bitsPerComponent = 8
+                bitsPerPixel = 32
+                print("[ImageProcessor] Using fallback 8-bit CGImage parameters for pixel format \(rawValue)")
+            } else if rawValue >= 100 && rawValue <= 120 {
+                // Likely 16-bit formats
+                bitsPerComponent = 16
+                bitsPerPixel = 64
+                print("[ImageProcessor] Using fallback 16-bit CGImage parameters for pixel format \(rawValue)")
+            } else {
+                print("[ImageProcessor] Unsupported pixel format for CGImage creation: \(texture.pixelFormat) (raw value: \(rawValue))")
+                return nil
+            }
+        }
+
         guard let cgImage = CGImage(
             width: width,
             height: height,
-            bitsPerComponent: 8,
-            bitsPerPixel: 32,
+            bitsPerComponent: bitsPerComponent,
+            bitsPerPixel: bitsPerPixel,
             bytesPerRow: bytesPerRow,
             space: colorSpace,
             bitmapInfo: bitmapInfo,

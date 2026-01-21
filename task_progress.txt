@@ -1,0 +1,6 @@
+- [x] Analyze current BloomSettings structures and their usage
+- [x] Remove nested BloomSettings struct from AdjustmentSettings in EditorSettings.swift
+- [x] Update AdjustmentSettings to use global BloomSettings type
+- [x] Update EditorStore.adjustments computed property to work with unified BloomSettings
+- [x] Update bloom-related setter methods in EditorStore if needed
+- [x] Verify all references work correctly and build succeeds

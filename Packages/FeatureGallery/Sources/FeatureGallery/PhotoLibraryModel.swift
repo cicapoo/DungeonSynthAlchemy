@@ -3,6 +3,32 @@ import Photos
 import SwiftUI
 import UIKit
 
+public enum PhotoLibraryError: LocalizedError {
+  case accessDenied
+  case accessRestricted
+  case imageLoadingFailed(String)
+  case imageProcessingFailed(String)
+  case assetNotFound(String)
+  case networkError(String)
+
+  public var errorDescription: String? {
+    switch self {
+    case .accessDenied:
+      return "Photo library access was denied. Please enable access in Settings."
+    case .accessRestricted:
+      return "Photo library access is restricted on this device."
+    case .imageLoadingFailed(let details):
+      return "Failed to load image: \(details)"
+    case .imageProcessingFailed(let details):
+      return "Failed to process image: \(details)"
+    case .assetNotFound(let assetId):
+      return "Photo not found: \(assetId)"
+    case .networkError(let details):
+      return "Network error while loading image: \(details)"
+    }
+  }
+}
+
 @MainActor
 @Observable
 public final class PhotoLibraryModel {
@@ -10,10 +36,13 @@ public final class PhotoLibraryModel {
   public var authorizationStatus: PHAuthorizationStatus = .notDetermined
   public var isLoading = false
   public var isLoadingMore = false
+  public var lastError: PhotoLibraryError?
+  public var errorMessage: String?
 
   private let imageManager = PHCachingImageManager()
   private var allAssets: PHFetchResult<PHAsset>?
-  private let batchSize = 20  // Load 20 images at a time for better performance
+  private let initialBatchSize = 50  // Load 50 images initially for faster startup
+  private let incrementalBatchSize = 30  // Load 30 images for subsequent batches
   private var loadedCount = 0
 
   public var isAuthorized: Bool {
@@ -126,51 +155,109 @@ public final class PhotoLibraryModel {
     imageManager.requestImageDataAndOrientation(
       for: asset,
       options: options
-    ) { imageData, dataUTI, orientation, info in
-      // Reduced logging to minimize console noise
+    ) { [weak self] imageData, dataUTI, orientation, info in
+      guard let self = self else { return }
+
+      // Enhanced logging for debugging
       #if DEBUG
       print("[PhotoLibrary] Image data request for asset \(asset.localIdentifier):")
       print(" - Data size: \(imageData?.count ?? 0) bytes")
+      print(" - UTI: \(dataUTI ?? "nil")")
       #endif
 
       let isDegraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
       let error = info?[PHImageErrorKey] as? Error
       let cancelled = info?[PHImageCancelledKey] as? Bool ?? false
+      let isInCloud = (info?[PHImageResultIsInCloudKey] as? Bool) ?? false
+
+      // Handle various error conditions
+      if cancelled {
+        print("[PhotoLibrary] Image request cancelled for asset \(asset.localIdentifier)")
+        return
+      }
 
       if let error = error {
+        let photoError = PhotoLibraryError.imageLoadingFailed(error.localizedDescription)
         print("[PhotoLibrary] Error loading image: \(error.localizedDescription)")
-      }
-      if cancelled {
-        // Silently return on cancellation
-        return
-      }
-
-      // Skip degraded version — wait for full-quality
-      guard let imageData = imageData, !isDegraded else {
-        // Degraded images are expected, no need to log
-        return
-      }
-
-      // Construct UIImage from data
-      var image: UIImage?
-      if let uiImage = UIImage(data: imageData) {
-        // Apply orientation if needed
-        if orientation != .up {
-          // Convert CGImagePropertyOrientation to UIImage.Orientation
-          let uiOrientation = UIImage.Orientation(rawValue: Int(orientation.rawValue))!
-          image = UIImage(cgImage: uiImage.cgImage!, scale: uiImage.scale, orientation: uiOrientation)
-        } else {
-          image = uiImage
-        }
-      } else {
-        print("[PhotoLibrary] Failed to create UIImage from data")
         Task { @MainActor in
+          self.lastError = photoError
+          self.errorMessage = photoError.localizedDescription
           completion(nil, nil, nil)
         }
         return
       }
 
-      // Full-quality arrived
+      // Handle iCloud photos that need download
+      if isInCloud && imageData == nil {
+        let photoError = PhotoLibraryError.networkError("Photo is stored in iCloud and needs to be downloaded")
+        print("[PhotoLibrary] Photo in iCloud, needs download: \(asset.localIdentifier)")
+        Task { @MainActor in
+          self.lastError = photoError
+          self.errorMessage = photoError.localizedDescription
+          completion(nil, nil, nil)
+        }
+        return
+      }
+
+      // Skip degraded version — wait for full-quality
+      guard let imageData = imageData, !isDegraded else {
+        if !isDegraded {
+          print("[PhotoLibrary] No image data received for asset \(asset.localIdentifier)")
+          Task { @MainActor in
+            let photoError = PhotoLibraryError.imageLoadingFailed("No image data received")
+            self.lastError = photoError
+            self.errorMessage = photoError.localizedDescription
+            completion(nil, nil, nil)
+          }
+        }
+        // Degraded images are expected during loading, don't treat as error
+        return
+      }
+
+      // Construct UIImage from data with error handling
+      var image: UIImage?
+      do {
+        guard let uiImage = UIImage(data: imageData) else {
+          throw PhotoLibraryError.imageProcessingFailed("Invalid image data")
+        }
+
+        // Apply orientation if needed
+        if orientation != .up {
+          // Safely convert CGImagePropertyOrientation to UIImage.Orientation
+          guard let cgImage = uiImage.cgImage,
+                let uiOrientation = UIImage.Orientation(rawValue: Int(orientation.rawValue)) else {
+            throw PhotoLibraryError.imageProcessingFailed("Invalid image orientation")
+          }
+          image = UIImage(cgImage: cgImage, scale: uiImage.scale, orientation: uiOrientation)
+        } else {
+          image = uiImage
+        }
+      } catch let processingError as PhotoLibraryError {
+        print("[PhotoLibrary] Image processing error: \(processingError.localizedDescription)")
+        Task { @MainActor in
+          self.lastError = processingError
+          self.errorMessage = processingError.localizedDescription
+          completion(nil, nil, nil)
+        }
+        return
+      } catch {
+        let photoError = PhotoLibraryError.imageProcessingFailed(error.localizedDescription)
+        print("[PhotoLibrary] Unexpected error processing image: \(error.localizedDescription)")
+        Task { @MainActor in
+          self.lastError = photoError
+          self.errorMessage = photoError.localizedDescription
+          completion(nil, nil, nil)
+        }
+        return
+      }
+
+      // Clear any previous errors on success
+      Task { @MainActor in
+        self.lastError = nil
+        self.errorMessage = nil
+      }
+
+      // Full-quality image arrived
       let depthData = PhotoLibraryModel.extractDepthData(from: imageData)
 
       Task { @MainActor in
@@ -206,11 +293,20 @@ public final class PhotoLibraryModel {
   }
 
   public func loadMoreAssets() {
-    guard let allAssets = allAssets, loadedCount < allAssets.count else { return }
+    guard let allAssets = allAssets, loadedCount < allAssets.count else {
+      // No more assets to load, ensure loading states are cleared
+      Task { @MainActor in
+        self.isLoading = false
+        self.isLoadingMore = false
+      }
+      return
+    }
     isLoadingMore = true
     DispatchQueue.global(qos: .userInitiated).async { [weak self] in
       guard let self = self else { return }
-      let endIndex = min(self.loadedCount + self.batchSize, allAssets.count)
+      // Use larger batch for initial load, smaller for subsequent loads
+      let batchSize = self.loadedCount == 0 ? self.initialBatchSize : self.incrementalBatchSize
+      let endIndex = min(self.loadedCount + batchSize, allAssets.count)
       var newAssets: [PHAsset] = []
       newAssets.reserveCapacity(endIndex - self.loadedCount)
       for i in self.loadedCount..<endIndex {
@@ -220,7 +316,8 @@ public final class PhotoLibraryModel {
         self.assets.append(contentsOf: newAssets)
         self.loadedCount = endIndex
         self.isLoadingMore = false
-        if self.isLoading && self.loadedCount >= self.batchSize {
+        // Set isLoading to false when we've loaded at least one batch or when all assets are loaded
+        if self.isLoading && (self.loadedCount >= min(self.initialBatchSize, allAssets.count)) {
           self.isLoading = false
         }
       }

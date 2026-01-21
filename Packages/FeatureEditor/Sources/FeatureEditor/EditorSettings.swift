@@ -38,6 +38,7 @@ public enum EffectMode: String, CaseIterable, Identifiable, Sendable, Equatable,
     case dither
     case ascii
     case glitch
+    case bayerDither
 
     public var id: String { rawValue }
 
@@ -47,6 +48,7 @@ public enum EffectMode: String, CaseIterable, Identifiable, Sendable, Equatable,
         case .dither: return "DITHER"
         case .ascii: return "ASCII"
         case .glitch: return "GLITCH"
+        case .bayerDither: return "BAYER"
         }
     }
 
@@ -56,18 +58,7 @@ public enum EffectMode: String, CaseIterable, Identifiable, Sendable, Equatable,
 // MARK: - Feature Enums
 
 public enum DitherStyle: String, CaseIterable, Identifiable, Equatable, CustomStringConvertible {
-    // 06=>: rawValue 4>;6=K A>2?040BL A B5<, GB> 2K E>B8B5 2845BL 2 UI,
-    // => <0??8=3 2 EditorStore 4>;65= 1KBL :>@@5:B=K<.
-    case floydSteinberg = "Floyd-Steinberg"
-    case atkinson = "Atkinson"
     case bayer = "Bayer 4x4"
-    case ordered = "Ordered"
-    case sierra = "Sierra"
-    case twoRowSierra = "Two-Row Sierra"
-    case sierraLite = "Sierra Lite"
-    case jarvis = "Jarvis"
-    case stucki = "Stucki"
-    case burkes = "Burkes"
 
     public var id: String { rawValue }
     public var description: String { rawValue }
@@ -77,9 +68,6 @@ public enum DitherStyle: String, CaseIterable, Identifiable, Equatable, CustomSt
 
 public enum ASCIIStyle: String, CaseIterable, Identifiable, Equatable, CustomStringConvertible {
     case standard = "Standard"
-    case dense = "Dense"
-    case minimal = "Minimal"
-    case blocks = "Blocks"
 
     public var id: String { rawValue }
     public var description: String { rawValue }
@@ -132,17 +120,6 @@ public struct AdjustmentSettings: Equatable {
     public var saturation: Float = 1.0 // 1.0 = Neutral
     public var detail: Float = 0.0
 
-    public struct BloomSettings: Equatable {
-        public var isEnabled: Bool = false
-        public var intensity: Float = 0.0
-        public var radius: Float = 0.0
-
-        public init(isEnabled: Bool = false, intensity: Float = 0.0, radius: Float = 0.0) {
-            self.isEnabled = isEnabled
-            self.intensity = intensity
-            self.radius = radius
-        }
-    }
     public var bloom = BloomSettings()
 
     public init() {}

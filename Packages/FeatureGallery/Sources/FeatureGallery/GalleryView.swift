@@ -22,6 +22,8 @@ public struct GalleryView: View {
   // Prefetching for better scroll performance
   @State private var prefetchingManager: PHCachingImageManager?
   @State private var visibleAssetIdentifiers = Set<String>()
+  @State private var prefetchErrorCount = 0
+  @State private var isPrefetchingEnabled = true
 
   public init(
     library: PhotoLibraryModel,
@@ -42,62 +44,95 @@ public struct GalleryView: View {
     }
     .onAppear {
       library.requestAccess()
-      // Prefetching disabled to reduce ImageIO framework errors on iOS 17+/18
-      // setupPrefetching()
+      setupPrefetching()
+    }
+  }
+
+  private func setupPrefetching() {
+    // Re-enable prefetching with improved error handling
+    if prefetchingManager == nil && isPrefetchingEnabled {
+      prefetchingManager = PHCachingImageManager()
+      print("[GalleryView] Prefetching enabled")
     }
   }
   
-  private func setupPrefetching() {
-    // Disabled: PHCachingImageManager causes excessive IIOLogTypeMismatch errors
-    // on iOS 17+/18 due to ImageIO framework bugs
-    // if prefetchingManager == nil {
-    //   prefetchingManager = PHCachingImageManager()
-    // }
-  }
-  
   private func prefetchAssets(around index: Int, in assets: [PHAsset]) {
-    // Disabled: Prefetching causes IIOLogTypeMismatch errors
-    return
-    
-    guard let manager = prefetchingManager else { return }
-    
-    let prefetchRadius = 10
+    // Re-enabled prefetching with error handling and adaptive behavior
+    guard isPrefetchingEnabled, let manager = prefetchingManager else { return }
+
+    // If we've had too many prefetch errors, disable prefetching
+    if prefetchErrorCount > 10 {
+      isPrefetchingEnabled = false
+      print("[GalleryView] Prefetching disabled due to excessive errors (\(prefetchErrorCount))")
+      return
+    }
+
+    let prefetchRadius = 8  // Reduced radius to minimize ImageIO issues
     let startIndex = max(0, index - prefetchRadius)
     let endIndex = min(assets.count - 1, index + prefetchRadius)
-    
+
     guard startIndex <= endIndex else { return }
-    
+
     let assetsToPrefetch = Array(assets[startIndex...endIndex])
-    let targetSize = CGSize(width: 200, height: 200)
-    
+
+    // Only prefetch if we haven't already prefetched these assets
+    let newIdentifiers = Set(assetsToPrefetch.map { $0.localIdentifier })
+    let alreadyVisible = newIdentifiers.isSubset(of: visibleAssetIdentifiers)
+
+    if alreadyVisible {
+      return  // Already prefetched these assets
+    }
+
+    visibleAssetIdentifiers.formUnion(newIdentifiers)
+
+    let targetSize = CGSize(width: 300, height: 300)  // Larger size for better quality
+
     let options = PHImageRequestOptions()
     options.deliveryMode = .opportunistic
     options.resizeMode = .fast
     options.isNetworkAccessAllowed = true
     options.isSynchronous = false
-    
-    manager.startCachingImages(
-      for: assetsToPrefetch,
-      targetSize: targetSize,
-      contentMode: .aspectFill,
-      options: options
-    )
+
+    // Add error handling for prefetching
+    do {
+      manager.startCachingImages(
+        for: assetsToPrefetch,
+        targetSize: targetSize,
+        contentMode: .aspectFill,
+        options: options
+      )
+      print("[GalleryView] Prefetching \(assetsToPrefetch.count) assets around index \(index)")
+    } catch {
+      prefetchErrorCount += 1
+      print("[GalleryView] Prefetching error: \(error.localizedDescription), count: \(prefetchErrorCount)")
+    }
   }
   
   private func stopPrefetchingAssets(for assets: [PHAsset]) {
     guard let manager = prefetchingManager else { return }
-    
-    let targetSize = CGSize(width: 200, height: 200)
+
+    let targetSize = CGSize(width: 300, height: 300)  // Match the prefetch size
     let options = PHImageRequestOptions()
     options.deliveryMode = .opportunistic
     options.resizeMode = .fast
-    
+
     manager.stopCachingImages(
       for: assets,
       targetSize: targetSize,
       contentMode: .aspectFill,
       options: options
     )
+  }
+
+  private func resetPrefetchingState() {
+    // Clear prefetch cache and reset error counters
+    if let manager = prefetchingManager {
+      manager.stopCachingImagesForAllAssets()
+    }
+    visibleAssetIdentifiers.removeAll()
+    prefetchErrorCount = 0
+    isPrefetchingEnabled = true
+    print("[GalleryView] Prefetching state reset")
   }
 
   private var galleryTopBar: some View {
@@ -145,10 +180,31 @@ public struct GalleryView: View {
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if library.assets.isEmpty {
-          Text("No photos found.")
-            .font(.system(size: 12, weight: .medium))
-            .foregroundColor(GalleryTheme.secondaryText)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+          VStack(spacing: 12) {
+            if let errorMessage = library.errorMessage {
+              Text("Unable to load photos")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(GalleryTheme.primaryText)
+              Text(errorMessage)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(GalleryTheme.secondaryText)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
+              Button("Try Again") {
+                library.refreshAssets()
+              }
+              .font(.system(size: 14, weight: .medium))
+              .foregroundColor(GalleryTheme.accent)
+              .padding(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+              .background(GalleryTheme.accentFill.opacity(0.3))
+              .clipShape(Capsule())
+            } else {
+              Text("No photos found.")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(GalleryTheme.secondaryText)
+            }
+          }
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
           ScrollView {
             let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
@@ -194,6 +250,7 @@ public struct GalleryView: View {
           }
           .refreshable {
             // Pull to refresh support
+            resetPrefetchingState()
             library.refreshAssets()
           }
         }

@@ -11,9 +11,8 @@ final class DitherMethodTests: XCTestCase {
     func testDitherMethodAllCases() {
         let methods = DitherMethod.allCases
         XCTAssertGreaterThan(methods.count, 0, "DitherMethod should have cases")
-        XCTAssertTrue(methods.contains(.floydSteinberg), "Should contain Floyd-Steinberg")
         XCTAssertTrue(methods.contains(.bayer), "Should contain Bayer")
-        XCTAssertTrue(methods.contains(.atkinson), "Should contain Atkinson")
+        XCTAssertTrue(methods.contains(.none), "Should contain None")
     }
 }
 
@@ -56,7 +55,7 @@ final class DitherSettingsTests: XCTestCase {
 
     func testDitherSettingsDefaults() {
         let settings = DitherSettings()
-        XCTAssertEqual(settings.method, .twoRowSierra)
+        XCTAssertEqual(settings.method, .bayer)
         XCTAssertEqual(settings.threshold, 0.5)
         XCTAssertEqual(settings.intensity, 1.0)
         XCTAssertEqual(settings.colorSpace, .linearRGB)
@@ -69,7 +68,7 @@ final class ASCIISettingsTests: XCTestCase {
 
     func testASCIISettingsDefaults() {
         let settings = ASCIISettings()
-        XCTAssertEqual(settings.style, .minimal)
+        XCTAssertEqual(settings.style, .standard)
         XCTAssertEqual(settings.cellSize, 8)
         XCTAssertFalse(settings.inverted)
         XCTAssertTrue(settings.colorMode)
@@ -169,7 +168,7 @@ final class PostEffectsTests: XCTestCase {
 
     func testPostEffectsOrder() {
         let order = PostEffects.effectOrder
-        XCTAssertEqual(order.count, 8, "Should have 8 post effects in order")
+        XCTAssertEqual(order.count, 9, "Should have 9 post effects in order")
         XCTAssertEqual(order.first, .bloom, "Bloom should be first")
         XCTAssertEqual(order.last, .textOverlay, "Text overlay should be last")
     }

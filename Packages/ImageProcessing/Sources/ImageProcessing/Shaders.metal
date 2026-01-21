@@ -5,6 +5,8 @@ using namespace metal;
 
 // Forward declaration
 float3 hsvToRgb(float3 c);
+float3 linearRgbToOklab(float3 rgb);
+float3 oklabToLinearRgb(float3 lab);
 
 // MARK: - Constants
 
@@ -12,6 +14,28 @@ float3 hsvToRgb(float3 c);
 /// Covers 99% of retro palettes: Game Boy (4), NES (54), CGA (4), EGA (16), VGA (256 but typically 16-32)
 /// Compiler can unroll loops up to this bound for better GPU vectorization
 #define MAX_PALETTE_SIZE 32
+
+// MARK: - Bayer Matrix Dithering
+// Генерация матрицы Байера 4x4
+constexpr constant float bayerMatrix[16] = {
+    0.0/16.0, 8.0/16.0, 2.0/16.0, 10.0/16.0,
+    12.0/16.0, 4.0/16.0, 14.0/16.0, 6.0/16.0,
+    3.0/16.0, 11.0/16.0, 1.0/16.0, 9.0/16.0,
+    15.0/16.0, 7.0/16.0, 13.0/16.0, 5.0/16.0
+};
+
+// Опционально: матрица 8x8 для более детального дизеринга
+constexpr constant float bayerMatrix8x8[64] = {
+    // Стандартная матрица Байера 8x8 для ordered dithering
+    0.0/64.0,  32.0/64.0, 8.0/64.0,  40.0/64.0, 2.0/64.0,  34.0/64.0, 10.0/64.0, 42.0/64.0,
+    48.0/64.0, 16.0/64.0, 56.0/64.0, 24.0/64.0, 50.0/64.0, 18.0/64.0, 58.0/64.0, 26.0/64.0,
+    12.0/64.0, 44.0/64.0, 4.0/64.0,  36.0/64.0, 14.0/64.0, 46.0/64.0, 6.0/64.0,  38.0/64.0,
+    60.0/64.0, 28.0/64.0, 52.0/64.0, 20.0/64.0, 62.0/64.0, 30.0/64.0, 54.0/64.0, 22.0/64.0,
+    3.0/64.0,  35.0/64.0, 11.0/64.0, 43.0/64.0, 1.0/64.0,  33.0/64.0, 9.0/64.0,  41.0/64.0,
+    51.0/64.0, 19.0/64.0, 59.0/64.0, 27.0/64.0, 49.0/64.0, 17.0/64.0, 57.0/64.0, 25.0/64.0,
+    15.0/64.0, 47.0/64.0, 7.0/64.0,  39.0/64.0, 13.0/64.0, 45.0/64.0, 5.0/64.0,  37.0/64.0,
+    63.0/64.0, 31.0/64.0, 55.0/64.0, 23.0/64.0, 61.0/64.0, 29.0/64.0, 53.0/64.0, 21.0/64.0
+};
 
 // MARK: - Struct Definitions
 
@@ -60,6 +84,20 @@ float ign(float2 p) {
     float3 v = float3(p.xy, 0.0f);
     float3 magic = float3(0.06711056f, 0.00583715f, 52.9829189f);
     return fract(magic.z * fract(dot(v, magic)));
+}
+
+// MARK: - Bayer Matrix Helper Functions
+
+// Функция получения значения матрицы Байера
+float getBayerValue(uint2 pixelCoord, uint matrixSize) {
+    if (matrixSize == 4) {
+        uint2 modCoord = pixelCoord % uint2(4, 4);
+        return bayerMatrix[modCoord.y * 4 + modCoord.x];
+    } else if (matrixSize == 8) {
+        uint2 modCoord = pixelCoord % uint2(8, 8);
+        return bayerMatrix8x8[modCoord.y * 8 + modCoord.x];
+    }
+    return 0.0;
 }
 
 // MARK: - Kernels
@@ -267,6 +305,399 @@ kernel void saturationKernel(
 
 
 
+
+
+
+
+// MARK: - Bloom Effects (Multi-pass) - ИСПРАВЛЕННАЯ ВЕРСИЯ
+
+// Threshold pass - СТРОКА 314
+kernel void bloomThresholdKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float &threshold [[buffer(0)]],
+    constant float &intensity [[buffer(1)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 color = inTexture.read(gid);
+    float luminance = dot(color.rgb, float3(0.2126, 0.7152, 0.0722));
+
+    // Soft knee для плавного перехода
+    float bright = max(0.0, luminance - threshold);
+    float4 bloom = color * (bright * intensity);
+    bloom.a = color.a;
+    
+    // УДАЛЕНО: bloom.rgb = oklabToLinearRgb(linearRgbToOklab(bloom.rgb));
+
+    outTexture.write(bloom, gid);
+}
+
+// Gaussian blur по горизонтали - СТРОКА 337 (без изменений)
+kernel void gaussianBlurHorizontalKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float &blurRadius [[buffer(0)]],
+    constant uint &textureWidth [[buffer(1)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 sum = float4(0.0);
+    float totalWeight = 0.0;
+    float sigma = blurRadius * 0.33;
+    float invSigmaSqr2 = 0.5 / (sigma * sigma);
+
+    int kernelSize = min(15, int(blurRadius * 2.0));
+    kernelSize = kernelSize | 1;
+
+    for (int i = -kernelSize; i <= kernelSize; i++) {
+        int2 offset = int2(i, 0);
+        uint2 sampleCoord = clamp(uint2(int2(gid) + offset), uint2(0), uint2(textureWidth - 1, outTexture.get_height() - 1));
+
+        float weight = exp(-float(i * i) * invSigmaSqr2);
+        sum += inTexture.read(sampleCoord) * weight;
+        totalWeight += weight;
+    }
+
+    outTexture.write(sum / totalWeight, gid);
+}
+
+// Gaussian blur по вертикали - СТРОКА 368 (без изменений)
+kernel void gaussianBlurVerticalKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float &blurRadius [[buffer(0)]],
+    constant uint &textureHeight [[buffer(1)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 sum = float4(0.0);
+    float totalWeight = 0.0;
+    float sigma = blurRadius * 0.33;
+    float invSigmaSqr2 = 0.5 / (sigma * sigma);
+
+    int kernelSize = min(15, int(blurRadius * 2.0));
+    kernelSize = kernelSize | 1;
+
+    for (int i = -kernelSize; i <= kernelSize; i++) {
+        int2 offset = int2(0, i);
+        uint2 sampleCoord = clamp(uint2(int2(gid) + offset), uint2(0), uint2(outTexture.get_width() - 1, textureHeight - 1));
+
+        float weight = exp(-float(i * i) * invSigmaSqr2);
+        sum += inTexture.read(sampleCoord) * weight;
+        totalWeight += weight;
+    }
+
+    outTexture.write(sum / totalWeight, gid);
+}
+
+// Композитинг bloom - СТРОКА 399
+kernel void bloomCompositeKernel(
+    texture2d<float, access::read> originalTexture [[texture(0)]],
+    texture2d<float, access::read> bloomTexture [[texture(1)]],
+    texture2d<float, access::write> outTexture [[texture(2)]],
+    constant float &blendAmount [[buffer(0)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 original = originalTexture.read(gid);
+    float4 bloom = bloomTexture.read(gid);
+
+    // Screen blending
+    float3 screenBlend = original.rgb + bloom.rgb - (original.rgb * bloom.rgb);
+    float3 result = mix(original.rgb, screenBlend, blendAmount);
+    
+    // УДАЛЕНО: result.rgb = linearRgbToOklab(result.rgb);
+    // УДАЛЕНО: result.rgb = oklabToLinearRgb(result.rgb);
+
+    outTexture.write(float4(clamp(result, 0.0, 1.0), original.a), gid);
+}
+
+//bloom_PALETTE_SMART.metal//
+// =====================================================
+// PALETTE-SMART BLOOM
+// Специально для палитр типа GameBoy
+// Жёлтый: R и G высокие → min(R,G) высокий
+// Зелёный: только G высокий → min(R,G) низкий
+// =====================================================
+
+kernel void bloomPreviewKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float &threshold [[buffer(0)]],
+    constant float &intensity [[buffer(1)]],
+    constant float &blurRadius [[buffer(2)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 color = inTexture.read(gid);
+    
+    uint w = inTexture.get_width();
+    uint h = inTexture.get_height();
+    
+    // =====================================================
+    // Функция "близости к белому/жёлтому"
+    // Белый: min(R,G,B) высокий
+    // Жёлтый: min(R,G) высокий, B низкий
+    // Зелёный: только G высокий, R и B низкие
+    // =====================================================
+    
+    float globalMaxBrightness = 0.0;
+    
+    // Сканируем изображение
+    for (int iy = 0; iy < 7; iy++) {
+        for (int ix = 0; ix < 7; ix++) {
+            uint2 samplePos = uint2(
+                uint(float(w) * (float(ix) + 0.5) / 7.0),
+                uint(float(h) * (float(iy) + 0.5) / 7.0)
+            );
+            samplePos = clamp(samplePos, uint2(0), uint2(w - 1, h - 1));
+            
+            float4 s = inTexture.read(samplePos);
+            
+            // Близость к белому/жёлтому:
+            // - min(R,G) показывает насколько цвет "тёплый яркий"
+            // - Для белого: min(R,G,B) высокий
+            // - Для жёлтого: min(R,G) высокий
+            // - Для зелёного: min(R,G) низкий (R низкий)
+            float warmBrightness = min(s.r, s.g);
+            float coldBrightness = min(min(s.r, s.g), s.b);
+            
+            // Комбинируем: приоритет тёплым ярким цветам
+            float brightness = warmBrightness * 0.7 + coldBrightness * 0.3 + max(max(s.r, s.g), s.b) * 0.2;
+            
+            globalMaxBrightness = max(globalMaxBrightness, brightness);
+        }
+    }
+    
+    // Локальная область
+    int localRadius = 60;
+    int localStep = 12;
+    for (int dy = -localRadius; dy <= localRadius; dy += localStep) {
+        for (int dx = -localRadius; dx <= localRadius; dx += localStep) {
+            uint2 samplePos = uint2(
+                clamp(int(gid.x) + dx, 0, int(w) - 1),
+                clamp(int(gid.y) + dy, 0, int(h) - 1)
+            );
+            float4 s = inTexture.read(samplePos);
+            
+            float warmBrightness = min(s.r, s.g);
+            float coldBrightness = min(min(s.r, s.g), s.b);
+            float brightness = warmBrightness * 0.7 + coldBrightness * 0.3 + max(max(s.r, s.g), s.b) * 0.2;
+            
+            globalMaxBrightness = max(globalMaxBrightness, brightness);
+        }
+    }
+    
+    // =====================================================
+    // Порог
+    // =====================================================
+    
+    float bloomThreshold = globalMaxBrightness * threshold;
+    float tolerance = globalMaxBrightness * (1.0 - threshold) * 0.6 + 0.03;
+    
+    // =====================================================
+    // Собираем bloom только от ярких/жёлтых пикселей
+    // =====================================================
+    
+    int radius = max(3, int(blurRadius));
+    radius = min(radius, 18);
+    int step = max(1, radius / 5);
+    
+    float3 bloom = float3(0.0);
+    float totalWeight = 0.0;
+    
+    for (int dy = -radius; dy <= radius; dy += step) {
+        for (int dx = -radius; dx <= radius; dx += step) {
+            uint2 samplePos = uint2(
+                clamp(int(gid.x) + dx, 0, int(w) - 1),
+                clamp(int(gid.y) + dy, 0, int(h) - 1)
+            );
+            
+            float4 s = inTexture.read(samplePos);
+            
+            float warmBrightness = min(s.r, s.g);
+            float coldBrightness = min(min(s.r, s.g), s.b);
+            float brightness = warmBrightness * 0.7 + coldBrightness * 0.3 + max(max(s.r, s.g), s.b) * 0.2;
+            
+            // Вклад в bloom
+            float aboveThreshold = brightness - bloomThreshold;
+            float contribution = smoothstep(-tolerance * 0.1, tolerance * 0.4, aboveThreshold);
+            contribution = contribution * contribution * contribution; // Кубическое усиление
+            
+            // Гауссово размытие
+            float dist = length(float2(dx, dy));
+            float sigma = float(radius) * 0.45;
+            float weight = exp(-(dist * dist) / (2.0 * sigma * sigma + 0.1));
+            
+            bloom += s.rgb * contribution * weight;
+            totalWeight += weight;
+        }
+    }
+    
+    if (totalWeight > 0.001) {
+        bloom /= totalWeight;
+    }
+    
+    bloom *= intensity * 6.0;
+    
+    // Additive с мягким tone mapping
+    float3 result = color.rgb + bloom;
+    result = result / (result + 0.35) * 1.35;
+    
+    outTexture.write(float4(clamp(result, 0.0, 1.0), color.a), gid);
+}
+
+//phosphor_SCANLINES_PRO.metal//
+// =====================================================
+// CRT SCANLINES PRO - Аутентичные горизонтальные полосы
+//
+// maskIntensity = сила затемнения линий (0-1)
+// maskFrequency = толщина/частота линий:
+//   0.3-0.5 = толстые линии (ретро ТВ)
+//   0.5-1.0 = средние линии (аркадный монитор)
+//   1.0-2.0 = тонкие линии (VGA монитор)
+// =====================================================
+
+kernel void phosphorMaskKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float &maskIntensity [[buffer(0)]],
+    constant float &maskFrequency [[buffer(1)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 color = inTexture.read(gid);
+    
+    // =====================================================
+    // SCANLINE PATTERN
+    // =====================================================
+    
+    // Размер одной "строки развёртки" в пикселях
+    // frequency=1 → каждые ~2px, frequency=0.5 → каждые ~4px
+    float lineSize = 2.0 / max(0.2, maskFrequency);
+    
+    // Позиция внутри текущей строки (0 до lineSize)
+    float posInLine = fmod(float(gid.y), lineSize);
+    
+    // Нормализуем к 0-1
+    float t = posInLine / lineSize;
+    
+    // =====================================================
+    // ФОРМА SCANLINE
+    // Верхняя часть строки яркая, нижняя (gap) - тёмная
+    // =====================================================
+    
+    // Процент строки который светится (0.4-0.8)
+    float litPortion = 0.6;
+    
+    float scanline;
+    if (t < litPortion) {
+        // Яркая часть с мягким градиентом
+        float posInLit = t / litPortion;
+        // Гауссова форма - ярче в центре
+        scanline = exp(-pow((posInLit - 0.5) * 2.5, 2.0));
+        scanline = 0.3 + scanline * 0.7; // Минимум 0.3
+    } else {
+        // Тёмный промежуток (gap между строками)
+        float posInGap = (t - litPortion) / (1.0 - litPortion);
+        scanline = 0.1 + posInGap * 0.2; // Очень тёмный
+    }
+    
+    // =====================================================
+    // ПРИМЕНЕНИЕ С ИНТЕНСИВНОСТЬЮ
+    // =====================================================
+    
+    // intensity=0 → нет эффекта, intensity=1 → полный эффект
+    float brightness = mix(1.0, scanline, maskIntensity);
+    
+    // =====================================================
+    // PHOSPHOR BLOOM - яркие пиксели светятся в gaps
+    // =====================================================
+    float luma = dot(color.rgb, float3(0.299, 0.587, 0.114));
+    float bloom = luma * luma * maskIntensity * 0.25;
+    brightness = min(1.0, brightness + bloom);
+    
+    // =====================================================
+    // КОМПЕНСАЦИЯ ОБЩЕЙ ЯРКОСТИ
+    // =====================================================
+    // Без компенсации изображение становится тёмным
+    float compensation = 1.0 + maskIntensity * 0.5;
+    
+    float3 result = color.rgb * brightness * compensation;
+    
+    // =====================================================
+    // SUBTLE RGB PHOSPHOR TINT (опционально)
+    // Лёгкий цветовой оттенок как у реальных люминофоров
+    // =====================================================
+    // Каждая 3-я вертикальная полоса имеет лёгкий RGB оттенок
+    int xMod3 = int(gid.x) % 3;
+    float3 phosphorTint = float3(1.0);
+    float tintStrength = maskIntensity * 0.1; // Очень лёгкий
+    
+    if (xMod3 == 0) {
+        phosphorTint = float3(1.0 + tintStrength, 1.0 - tintStrength * 0.5, 1.0 - tintStrength * 0.5);
+    } else if (xMod3 == 1) {
+        phosphorTint = float3(1.0 - tintStrength * 0.5, 1.0 + tintStrength, 1.0 - tintStrength * 0.5);
+    } else {
+        phosphorTint = float3(1.0 - tintStrength * 0.5, 1.0 - tintStrength * 0.5, 1.0 + tintStrength);
+    }
+    
+    result *= phosphorTint;
+    
+    outTexture.write(float4(clamp(result, 0.0, 1.0), color.a), gid);
+}
+
+// MARK: - Вспомогательные функции цветовых пространств
+// Преобразование Linear RGB -> OKLab
+float3 linearRgbToOklab(float3 rgb) {
+    // Упрощенная версия для производительности
+    float l = dot(rgb, float3(0.4122, 0.5368, 0.0510));
+    float m = dot(rgb, float3(0.2119, 0.6807, 0.1074));
+    float s = dot(rgb, float3(0.0883, 0.2817, 0.6300));
+
+    // Используем pow вместо cbrt для совместимости с Metal
+    float l_ = sign(l) * pow(abs(l), 1.0/3.0);
+    float m_ = sign(m) * pow(abs(m), 1.0/3.0);
+    float s_ = sign(s) * pow(abs(s), 1.0/3.0);
+
+    float L = 0.21048055 * l_ + 0.79362264 * m_ - 0.00410319 * s_;
+    float a = 1.97799470 * l_ - 2.42858493 * m_ + 0.45059023 * s_;
+    float b_val = 0.02590398 * l_ + 0.78277478 * m_ - 0.80867876 * s_;
+
+    return float3(L, a, b_val);
+}
+
+// Преобразование OKLab -> Linear RGB
+float3 oklabToLinearRgb(float3 lab) {
+    float L = lab.x;
+    float a = lab.y;
+    float b = lab.z;
+
+    float l_ = L + 0.39633777 * a + 0.21580376 * b;
+    float m_ = L - 0.10556134 * a - 0.06385417 * b;
+    float s_ = L - 0.08948418 * a - 1.29148554 * b;
+
+    float l = l_ * l_ * l_;
+    float m = m_ * m_ * m_;
+    float s = s_ * s_ * s_;
+
+    float r = 4.07674247 * l - 3.30770854 * m + 0.23096607 * s;
+    float g = -1.26843809 * l + 2.60975769 * m - 0.34131960 * s;
+    float b_val = -0.00419604 * l - 0.70341795 * m + 1.70761400 * s;
+
+    return float3(r, g, b_val);
+}
+
+
+
+// Legacy bloom kernel for backward compatibility
 kernel void bloomKernel(
     texture2d<float, access::sample> srcTexture [[texture(0)]],
     texture2d<float, access::write> dstTexture [[texture(1)]],
@@ -274,34 +705,34 @@ kernel void bloomKernel(
     uint2 gid [[thread_position_in_grid]]
 ) {
     if (gid.x >= dstTexture.get_width() || gid.y >= dstTexture.get_height()) return;
-    
+
     uint width = dstTexture.get_width();
     uint height = dstTexture.get_height();
     float2 uv = float2(gid) / float2(width, height);
-    
+
     constexpr sampler s(coord::normalized, address::clamp_to_edge, filter::linear);
     float4 original = srcTexture.sample(s, uv);
-    
+
     // Gaussian blur с динамическим радиусом
     float3 bloom = float3(0.0f);
     float weightSum = 0.0f;
-    
+
     int radius = int(params.radius);
     for (int dy = -radius; dy <= radius; dy++) {
         for (int dx = -radius; dx <= radius; dx++) {
             float2 offset = float2(dx, dy) / float2(width, height);
             float4 sample = srcTexture.sample(s, uv + offset);
-            
+
             float dist = sqrt(float(dx * dx + dy * dy));
             float weight = exp(-dist * dist / (2.0f * params.radius * params.radius));
-            
+
             bloom += sample.rgb * weight;
             weightSum += weight;
         }
     }
-    
+
     bloom /= max(weightSum, 0.001f);
-    
+
     // Blend с оригиналом
     float3 result = mix(original.rgb, bloom, params.intensity);
     dstTexture.write(float4(result, original.a), gid);
@@ -532,9 +963,12 @@ kernel void crtProceduralKernel(
     outTexture.write(color, gid);
 }
 
-/// ASCII Color Kernel
-/// Samples ASCII atlas with color preservation
-/// Requires: ASCII atlas texture (2048x2048, r8Unorm), cell size
+//ascii_INVERTED_FIX.metal//
+// =====================================================
+// ASCII COLOR KERNEL - ИСПРАВЛЕННЫЙ
+// Учитывает что в атласе: белый фон, чёрный текст
+// =====================================================
+
 struct ASCIIColorParams {
     uint cellSize;
     uint posterizeLevels;
@@ -553,52 +987,77 @@ kernel void asciiColorKernel(
     if (gid.x >= size.x || gid.y >= size.y) {
         return;
     }
-    
+
     if (params.cellSize == 0) {
         outTexture.write(inTexture.read(gid), gid);
         return;
     }
 
-    // Determine which ASCII cell this pixel belongs to
-    uint cellSize = max(params.cellSize, 1u);
+    uint cellSize = max(params.cellSize, 2u);
     uint2 cellCoord = gid / cellSize;
     uint2 pixelInCell = gid % cellSize;
-    
-    // Sample original image color for this cell (center pixel)
+
+    // Центр ячейки для цвета
     uint2 cellCenter = cellCoord * cellSize + cellSize / 2;
     cellCenter = clamp(cellCenter, uint2(0), size - 1);
     float4 originalColor = inTexture.read(cellCenter);
-    
-    // Calculate brightness (luma)
+
+    // Яркость для выбора символа
     float luma = dot(originalColor.rgb, float3(0.2126, 0.7152, 0.0722));
     if (params.inverted != 0) {
         luma = 1.0 - luma;
     }
+
     float levels = max(float(params.posterizeLevels), 2.0);
     float quant = round(luma * (levels - 1.0)) / (levels - 1.0);
-    
-    // Map luma to ASCII atlas coordinate (16x16 grid of 128px cells)
+
+    // Атлас: 16x16 символов, каждый 128x128 пикселей
     uint charsPerRow = 16;
-    uint atlasCharIndex = uint(clamp(quant, 0.0, 1.0) * float(charsPerRow * charsPerRow - 1) + 0.5);
-    uint atlasRow = atlasCharIndex / charsPerRow;
-    uint atlasCol = atlasCharIndex % charsPerRow;
-    
-    // Calculate atlas cell size (2048 / 16 = 128)
-    uint atlasCellSize = 2048 / charsPerRow;
-    
-    // Map pixel position within cell to atlas
-    float2 atlasScale = float2(atlasCellSize) / float2(cellSize);
-    uint2 atlasPixel = uint2(float2(pixelInCell) * atlasScale);
-    uint2 atlasPos = uint2(atlasCol * atlasCellSize, atlasRow * atlasCellSize) + atlasPixel;
-    
-    // Sample ASCII glyph brightness
-    float glyphValue = asciiAtlas.read(atlasPos).r;
-    
-    // Multiply original color by glyph brightness
-    float3 baseColor = params.colorMode != 0 ? originalColor.rgb : float3(quant);
-    float4 result = float4(baseColor * glyphValue, originalColor.a);
-    
-    outTexture.write(result, gid);
+    uint atlasCellSize = 128;
+
+    // Выбор символа по яркости
+    uint charIndex = uint(clamp(quant, 0.0, 1.0) * float(charsPerRow * charsPerRow - 1));
+    uint atlasRow = charIndex / charsPerRow;
+    uint atlasCol = charIndex % charsPerRow;
+
+    // UV внутри ячейки
+    float2 cellUV = (float2(pixelInCell) + 0.5) / float2(cellSize);
+
+    // Позиция в атласе
+    uint2 atlasBase = uint2(atlasCol * atlasCellSize, atlasRow * atlasCellSize);
+    uint2 atlasOffset = uint2(cellUV * float(atlasCellSize - 1));
+    uint2 atlasPos = atlasBase + atlasOffset;
+    atlasPos = clamp(atlasPos, uint2(0), uint2(2047));
+
+    // Читаем маску символа из атласа
+    float glyphMask = asciiAtlas.read(atlasPos).r;
+
+    // =====================================================
+    // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ:
+    // В атласе: фон=белый(1.0), текст=чёрный(0.0)
+    // Нужно инвертировать!
+    // =====================================================
+    glyphMask = 1.0 - glyphMask;
+
+    // Чёткие края символа
+    float threshold = 0.3;
+    float sharpness = 0.15;
+    glyphMask = smoothstep(threshold - sharpness, threshold + sharpness, glyphMask);
+
+    // Цвет
+    float3 symbolColor;
+    if (params.colorMode != 0) {
+        // Цветной режим
+        symbolColor = originalColor.rgb;
+    } else {
+        // Монохромный - белые символы
+        symbolColor = float3(1.0);
+    }
+
+    // Фон = чёрный, Символ = цветной
+    float3 result = symbolColor * glyphMask;
+
+    outTexture.write(float4(result, 1.0), gid);
 }
 
 /// Dither Nearest Neighbor Upscaler
@@ -1014,6 +1473,12 @@ struct ASCIIParamsV4 {
     float height;
 };
 
+//ascii_MAX_BRIGHT.meta//
+// =====================================================
+// МАКСИМАЛЬНО ЯРКИЙ ascii_art_kernel
+// Замени в Shaders.metal (строка ~1288)
+// =====================================================
+
 kernel void ascii_art_kernel(
     texture2d<float, access::read> inTexture [[texture(0)]],
     texture2d<float, access::write> outTexture [[texture(1)]],
@@ -1039,10 +1504,10 @@ kernel void ascii_art_kernel(
 
     float levels = 10.0;
     switch (params.glyphStyle) {
-        case 1: levels = 8.0; break;  // Dense
-        case 2: levels = 6.0; break;  // Minimal
-        case 3: levels = 8.0; break;  // Blocks
-        default: levels = 10.0; break; // Standard
+        case 1: levels = 8.0; break;
+        case 2: levels = 6.0; break;
+        case 3: levels = 8.0; break;
+        default: levels = 10.0; break;
     }
 
     float quant = round(luma * (levels - 1.0)) / (levels - 1.0);
@@ -1056,10 +1521,49 @@ kernel void ascii_art_kernel(
 
     float glyphValue = asciiAtlas.read(atlasPos).r;
 
-    float3 baseColor = params.colorMode != 0 ? cellColor.rgb : float3(quant);
-    float3 outColor = baseColor * glyphValue;
+    // Инвертируем маску
+    float glyphMask = 1.0 - glyphValue;
 
-    outTexture.write(float4(outColor, cellColor.a), gid);
+    // Резкий порог - символ либо есть, либо нет
+    glyphMask = glyphMask > 0.25 ? 1.0 : 0.0;
+
+    // =====================================================
+    // МАКСИМАЛЬНАЯ ЯРКОСТЬ ЦВЕТОВ
+    // =====================================================
+    float3 symbolColor;
+
+    if (params.colorMode != 0) {
+        // Цветной режим
+        float3 c = cellColor.rgb;
+
+        // Находим доминирующий цвет и усиливаем его
+        float maxChannel = max(max(c.r, c.g), c.b);
+        float minChannel = min(min(c.r, c.g), c.b);
+
+        if (maxChannel > 0.05) {
+            // Увеличиваем насыщенность и яркость
+            float saturation = (maxChannel - minChannel) / maxChannel;
+
+            // Нормализуем цвет к полной яркости
+            symbolColor = c / maxChannel;
+
+            // Усиливаем насыщенность
+            float gray = dot(symbolColor, float3(0.333));
+            symbolColor = mix(float3(gray), symbolColor, 1.5); // +50% насыщенность
+            symbolColor = clamp(symbolColor, 0.0, 1.0);
+        } else {
+            // Очень тёмный пиксель - делаем серым
+            symbolColor = float3(0.3);
+        }
+    } else {
+        // Монохромный - чисто белые символы
+        symbolColor = float3(1.0);
+    }
+
+    // Итог: яркий символ или чёрный фон
+    float3 outColor = symbolColor * glyphMask;
+
+    outTexture.write(float4(outColor, 1.0), gid);
 }
 
 // v4.5.0: Texture Atlas based ASCII rendering
@@ -1978,6 +2482,108 @@ kernel void downscaleKernel(
 
 
 
+
+// MARK: - Bayer Ordered Dithering Kernels
+
+// Основной шейдер Ordered Dithering
+kernel void orderedDitherKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float3 *palette [[buffer(2)]],
+    constant uint &paletteCount [[buffer(3)]],
+    constant float &ditherStrength [[buffer(4)]],
+    constant float &saturationBoost [[buffer(5)]],
+    constant uint &matrixSize [[buffer(6)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    // 1. Получаем исходный пиксель
+    float4 color = inTexture.read(gid);
+
+    // 2. Pre-processing: повышение насыщенности
+    float luminance = dot(color.rgb, float3(0.2126, 0.7152, 0.0722));
+    float3 saturated = mix(float3(luminance), color.rgb, 1.0 + saturationBoost);
+    color.rgb = clamp(saturated, 0.0, 1.0);
+
+    // 3. Вычисляем яркость пикселя
+    float pixelLuma = get_luma(color.rgb);
+
+    // 4. Получаем значение из матрицы Байера (0.0 до 1.0)
+    float bayerThreshold = getBayerValue(gid, matrixSize);
+
+    // 5. Масштабируем порог в зависимости от силы дизеринга
+    // ditherStrength = 0.0: нет дизеринга, ditherStrength = 1.0: полный диапазон
+    float threshold = bayerThreshold * ditherStrength + (1.0 - ditherStrength) * 0.5;
+
+    // 6. Применяем ordered dithering: сравниваем яркость с порогом
+    float ditheredLuma = pixelLuma > threshold ? 1.0 : 0.0;
+
+    // 7. Выбираем цвет из палитры на основе дизерингованного значения
+    // Для простоты используем два цвета: первый (темный) и последний (светлый)
+    uint darkIndex = 0;
+    uint lightIndex = min(paletteCount - 1, uint(1)); // Минимум 2 цвета в палитре
+
+    float3 ditheredColor = ditheredLuma > 0.5 ? palette[lightIndex] : palette[darkIndex];
+
+    // 8. Записываем результат
+    outTexture.write(float4(ditheredColor, color.a), gid);
+}
+
+// Шейдер квантования цветов по палитре
+kernel void paletteQuantizationKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    device float4 *paletteColors [[buffer(0)]],
+    constant uint &paletteSize [[buffer(1)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 color = inTexture.read(gid);
+    float4 closestColor = paletteColors[0];
+    float minDistance = 1000.0;
+
+    // Находим ближайший цвет из палитры
+    for (uint i = 0; i < paletteSize; i++) {
+        float4 paletteColor = paletteColors[i];
+        float distance = length(color.rgb - paletteColor.rgb);
+
+        if (distance < minDistance) {
+            minDistance = distance;
+            closestColor = paletteColor;
+        }
+    }
+
+    outTexture.write(closestColor, gid);
+}
+
+// Комбинированный шейдер для preview (менее интенсивный)
+kernel void orderedDitherPreviewKernel(
+    texture2d<float, access::read> inTexture [[texture(0)]],
+    texture2d<float, access::write> outTexture [[texture(1)]],
+    constant float &ditherStrength [[buffer(0)]],
+    constant float &saturationBoost [[buffer(1)]],
+    uint2 gid [[thread_position_in_grid]]
+) {
+    if (gid.x >= outTexture.get_width() || gid.y >= outTexture.get_height()) return;
+
+    float4 color = inTexture.read(gid);
+
+    // Легкий pre-processing для preview
+    float luminance = dot(color.rgb, float3(0.2126, 0.7152, 0.0722));
+    float3 saturated = mix(float3(luminance), color.rgb, 1.0 + saturationBoost * 0.5);
+    color.rgb = clamp(saturated, 0.0, 1.0);
+
+    // Упрощенный дизеринг для preview
+    float ditherValue = getBayerValue(gid, 4);
+    float ditherOffset = (ditherValue - 0.5) * ditherStrength * 0.7;
+
+    float4 ditheredColor = color;
+    ditheredColor.rgb = clamp(ditheredColor.rgb + ditherOffset, 0.0, 1.0);
+
+    outTexture.write(ditheredColor, gid);
+}
 
 // MARK: - PHASE 3: Parallax Offset Kernel
 

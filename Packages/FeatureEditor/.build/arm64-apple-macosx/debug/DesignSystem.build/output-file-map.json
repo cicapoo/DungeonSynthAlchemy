@@ -1,0 +1,152 @@
+{
+  "": {
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/master.swiftdeps"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/AIComponents.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AIComponents.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AIComponents.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AIComponents~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AIComponents.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AIComponents.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/AccessibilityEnhancements.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibilityEnhancements.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibilityEnhancements.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibilityEnhancements~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibilityEnhancements.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibilityEnhancements.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/AccessibleSlider.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibleSlider.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibleSlider.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibleSlider~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibleSlider.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/AccessibleSlider.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/CompactPicker.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactPicker.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactPicker.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactPicker~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactPicker.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactPicker.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/CompactSlider.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactSlider.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactSlider.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactSlider~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactSlider.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactSlider.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/CompactToggle.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactToggle.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactToggle.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactToggle~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactToggle.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/CompactToggle.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/HapticEnginePro.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HapticEnginePro.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HapticEnginePro.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HapticEnginePro~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HapticEnginePro.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HapticEnginePro.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/HistogramView.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HistogramView.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HistogramView.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HistogramView~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HistogramView.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/HistogramView.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/IconCircleButton.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/IconCircleButton.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/IconCircleButton.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/IconCircleButton~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/IconCircleButton.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/IconCircleButton.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/LiquidGlassMaterial.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/LiquidGlassMaterial.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/LiquidGlassMaterial.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/LiquidGlassMaterial~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/LiquidGlassMaterial.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/LiquidGlassMaterial.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/ModernButton.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ModernButton.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ModernButton.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ModernButton~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ModernButton.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ModernButton.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/NeonChip.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/NeonChip.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/NeonChip.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/NeonChip~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/NeonChip.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/NeonChip.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/PaletteSwatch.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PaletteSwatch.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PaletteSwatch.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PaletteSwatch~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PaletteSwatch.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PaletteSwatch.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/PrecisionModeOverlay.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PrecisionModeOverlay.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PrecisionModeOverlay.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PrecisionModeOverlay~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PrecisionModeOverlay.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/PrecisionModeOverlay.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/ProSlider.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProSlider.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProSlider.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProSlider~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProSlider.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProSlider.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/ProgressRing.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProgressRing.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProgressRing.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProgressRing~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProgressRing.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ProgressRing.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/SliderHaptics.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SliderHaptics.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SliderHaptics.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SliderHaptics~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SliderHaptics.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SliderHaptics.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/SpatialToolbar.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SpatialToolbar.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SpatialToolbar.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SpatialToolbar~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SpatialToolbar.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SpatialToolbar.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/SynthKnob.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SynthKnob.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SynthKnob.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SynthKnob~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SynthKnob.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/SynthKnob.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/ThemeModifier.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ThemeModifier.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ThemeModifier.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ThemeModifier~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ThemeModifier.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/ThemeModifier.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/DesignSystem/Sources/DesignSystem/iOS26Theme.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/iOS26Theme.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/iOS26Theme.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/iOS26Theme~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/iOS26Theme.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/FeatureEditor/.build/arm64-apple-macosx/debug/DesignSystem.build/iOS26Theme.dia"
+  }
+}

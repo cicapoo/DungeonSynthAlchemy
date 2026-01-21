@@ -162,7 +162,7 @@ extension EditorToolbar {
     
     private var effectModeSelector: some View {
         HStack(spacing: 0) {
-            ForEach(EffectMode.allCases) { mode in
+            ForEach(EffectMode.allCases.filter { $0 != .bayerDither }) { mode in
                 effectModeButton(for: mode)
             }
         }
@@ -196,15 +196,18 @@ extension EditorToolbar {
         switch store.effectMode {
         case .none:
             EmptyView()
-            
+
         case .dither:
             ditherSettingsView
-            
+
         case .ascii:
             asciiSettingsView
-            
+
         case .glitch:
             glitchSettingsView
+
+        case .bayerDither:
+            BayerDitherControls(store: store)
         }
     }
     
@@ -479,7 +482,7 @@ extension EditorToolbar {
                     range: 0.5...2.0,
                     step: 0.05
                 )
-                
+
                 // Contrast
                 EditorSlider(
                     label: "Contrast",
@@ -490,7 +493,7 @@ extension EditorToolbar {
                     range: 0.5...2.0,
                     step: 0.05
                 )
-                
+
                 // Detail
                 EditorSlider(
                     label: "Detail",
@@ -501,63 +504,132 @@ extension EditorToolbar {
                     range: 0...1.0,
                     step: 0.05
                 )
-                
-                // Bloom Section
-                bloomSection
+
+                // Advanced Bloom Section
+                advancedBloomSection
+
+                // Phosphor Mask Section
+                phosphorMaskSection
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
     }
     
-    private var bloomSection: some View {
+    private var advancedBloomSection: some View {
         VStack(spacing: 12) {
             // Header with toggle
             HStack {
-                Text("Bloom")
+                Text("Advanced Bloom")
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(ToolbarTheme.active)
-                
+
                 Spacer()
-                
-                Toggle("", isOn: Binding(
-                    get: { store.adjustments.bloom.isEnabled },
-                    set: { store.setBloomEnabled($0) }
-                ))
-                .labelsHidden()
-                .tint(ToolbarTheme.accent)
+
+                Toggle("", isOn: $store.bloomSettings.isEnabled)
+                    .labelsHidden()
+                    .tint(ToolbarTheme.accent)
             }
-            
+
             // Expandable sliders
-            if store.adjustments.bloom.isEnabled {
+            if store.bloomSettings.isEnabled {
                 VStack(spacing: 16) {
+                    EditorSlider(
+                        label: "Threshold",
+                        value: Binding(
+                            get: { Double(store.bloomSettings.threshold) },
+                            set: { store.bloomSettings.threshold = Float($0) }
+                        ),
+                        range: 0.0...1.0,
+                        step: 0.01
+                    )
+
                     EditorSlider(
                         label: "Intensity",
                         value: Binding(
-                            get: { Double(store.adjustments.bloom.intensity) },
-                            set: { store.setBloomIntensity(Float($0)) }
+                            get: { Double(store.bloomSettings.intensity) },
+                            set: { store.bloomSettings.intensity = Float($0) }
                         ),
-                        range: 0...300,
-                        step: 5,
-                        unit: "%"
+                        range: 0.0...3.0,
+                        step: 0.05
                     )
-                    
+
                     EditorSlider(
-                        label: "Radius",
+                        label: "Blur Radius",
                         value: Binding(
-                            get: { Double(store.adjustments.bloom.radius) },
-                            set: { store.setBloomRadius(Float($0)) }
+                            get: { Double(store.bloomSettings.blurRadius) },
+                            set: { store.bloomSettings.blurRadius = Float($0) }
                         ),
-                        range: 0...100,
-                        step: 1,
-                        unit: "px"
+                        range: 1.0...20.0,
+                        step: 0.5
+                    )
+
+                    EditorSlider(
+                        label: "Blend Amount",
+                        value: Binding(
+                            get: { Double(store.bloomSettings.blendAmount) },
+                            set: { store.bloomSettings.blendAmount = Float($0) }
+                        ),
+                        range: 0.0...1.0,
+                        step: 0.01
                     )
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(.vertical, 4)
-        .animation(.easeInOut(duration: 0.2), value: store.adjustments.bloom.isEnabled)
+        .animation(.easeInOut(duration: 0.2), value: store.bloomSettings.isEnabled)
+    }
+
+    private var phosphorMaskSection: some View {
+        VStack(spacing: 12) {
+            // Header with toggle
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Phosphor Mask")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(ToolbarTheme.active)
+
+                    Text("CRT Royale aperture grille")
+                        .font(.system(size: 11))
+                        .foregroundColor(ToolbarTheme.secondaryText)
+                }
+
+                Spacer()
+
+                Toggle("", isOn: $store.phosphorMaskSettings.isEnabled)
+                    .labelsHidden()
+                    .tint(ToolbarTheme.accent)
+            }
+
+            // Expandable sliders
+            if store.phosphorMaskSettings.isEnabled {
+                VStack(spacing: 16) {
+                    EditorSlider(
+                        label: "Mask Intensity",
+                        value: Binding(
+                            get: { Double(store.phosphorMaskSettings.intensity) },
+                            set: { store.phosphorMaskSettings.intensity = Float($0) }
+                        ),
+                        range: 0.0...1.0,
+                        step: 0.01
+                    )
+
+                    EditorSlider(
+                        label: "Stripe Frequency",
+                        value: Binding(
+                            get: { Double(store.phosphorMaskSettings.frequency) },
+                            set: { store.phosphorMaskSettings.frequency = Float($0) }
+                        ),
+                        range: 0.5...3.0,
+                        step: 0.1
+                    )
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .padding(.vertical, 4)
+        .animation(.easeInOut(duration: 0.2), value: store.phosphorMaskSettings.isEnabled)
     }
 }
 

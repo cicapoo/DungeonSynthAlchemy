@@ -200,7 +200,7 @@ final class EditSession {
     let dict: [String: Any] = [
       "bloomEnabled": effects.bloom.isEnabled,
       "bloomIntensity": effects.bloom.intensity,
-      "bloomRadius": effects.bloom.radius,
+      "bloomRadius": effects.bloom.blurRadius,
       "vignetteEnabled": effects.vignette.isEnabled,
       "vignetteIntensity": effects.vignette.intensity,
       "grainEnabled": effects.grain.isEnabled,
@@ -225,7 +225,7 @@ final class EditSession {
     var effects = PostEffects()
     effects.bloom.isEnabled = dict["bloomEnabled"] as? Bool ?? false
     effects.bloom.intensity = (dict["bloomIntensity"] as? NSNumber)?.floatValue ?? 0.5
-    effects.bloom.radius = (dict["bloomRadius"] as? NSNumber)?.floatValue ?? 15.0
+    effects.bloom.blurRadius = (dict["bloomRadius"] as? NSNumber)?.floatValue ?? 15.0
     effects.vignette.isEnabled = dict["vignetteEnabled"] as? Bool ?? false
     effects.vignette.intensity = (dict["vignetteIntensity"] as? NSNumber)?.floatValue ?? 0.5
     effects.grain.isEnabled = dict["grainEnabled"] as? Bool ?? false

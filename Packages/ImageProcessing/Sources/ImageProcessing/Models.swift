@@ -21,18 +21,7 @@ public enum PipelineType: String, CaseIterable, Identifiable, Sendable {
 
 public enum DitherMethod: String, CaseIterable, Codable, Sendable {
     case bayer = "Bayer"
-    case floydSteinberg = "Floyd-Steinberg" // Error Diffusion
-    case atkinson = "Atkinson"
     case none = "None"
-    // v4.4.0: Additional dithering methods
-    case ordered = "Ordered"
-    case orderedBayer = "Ordered-Bayer"
-    case jarvis = "Jarvis"
-    case stucki = "Stucki"
-    case burkes = "Burkes"
-    case sierra = "Sierra"
-    case sierraLite = "Sierra-Lite"
-    case twoRowSierra = "Two-Row-Sierra"
 }
 
 public enum FrameType: String, CaseIterable, Identifiable, Sendable, CustomStringConvertible {
@@ -131,8 +120,8 @@ public enum SegmentationQuality: String, CaseIterable, Identifiable, Sendable {
 public enum ASCIIMode: String, CaseIterable, Identifiable, Sendable, Codable, CustomStringConvertible {
   case none
   case standard  // Balanced 10-70 character ramp: .:-=+*#%@
-  case dense     // Heavy characters: M W B 8 & @ # $ %
-  case minimal   // Sparse set: . / | \ -
+  case dense     // More characters for higher detail
+  case minimal   // Fewer characters for lower detail
 
   public var id: String { rawValue }
 
@@ -156,8 +145,8 @@ public enum ASCIIMode: String, CaseIterable, Identifiable, Sendable, Codable, Cu
     switch self {
     case .none: return " "
     case .standard: return "@%#*+=-:. "  // 10 chars, balanced
-    case .dense: return "@#MW&8%B$Q "   // Heavy ink coverage
-    case .minimal: return "@|/\\-. "     // Sparse, geometric
+    case .dense: return "$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,\"^`'. "  // Many chars for dense detail
+    case .minimal: return "@%#*+=-:. "  // 8 chars for minimal detail
     }
   }
   
@@ -180,6 +169,7 @@ public enum MainEffectMode: String, CaseIterable, Identifiable, Sendable {
   case ascii = "ASCII"
   case glitch = "GLITCH"
   case vhs = "VHS"
+  case bayerDither = "BAYER_DITHER"
 
   public var id: String { rawValue }
 
@@ -190,6 +180,7 @@ public enum MainEffectMode: String, CaseIterable, Identifiable, Sendable {
     case .ascii: return "ASCII"
     case .glitch: return "GLITCH"
     case .vhs: return "VHS"
+    case .bayerDither: return "BAYER"
     }
   }
 }
@@ -301,7 +292,7 @@ public struct DitherSettings: Codable, Equatable, Sendable {
     public var voidInversion: Bool = false
 
     public init(
-        method: DitherMethod = .twoRowSierra,
+        method: DitherMethod = .bayer,
         threshold: Double = 0.5,
         intensity: Double = 1.0,
         paletteName: String = "Game Boy",
@@ -329,7 +320,7 @@ public struct ASCIISettings: Codable, Equatable, Sendable {
     public var inverted: Bool
     public var colorMode: Bool // True = цветной, False = ч/б
 
-    public init(style: ASCIIMode = .minimal, cellSize: Int = 8, inverted: Bool = false, colorMode: Bool = true) {
+    public init(style: ASCIIMode = .standard, cellSize: Int = 8, inverted: Bool = false, colorMode: Bool = true) {
         self.style = style
         self.cellSize = cellSize
         self.inverted = inverted
@@ -540,6 +531,70 @@ public struct MeshGradientSettings: Equatable, Sendable {
     }
 }
 
+// MARK: - Unified Bloom Settings
+// Замена двух дублирующих структур на одну
+
+/// Advanced bloom effect settings
+/// Используется и как standalone, и внутри PostEffects
+public struct BloomSettings: Equatable, Sendable {
+    public var isEnabled: Bool
+    public var threshold: Float      // Brightness threshold (0.0-1.0)
+    public var intensity: Float      // Bloom intensity multiplier (0.0-3.0)
+    public var blurRadius: Float     // Gaussian blur radius in pixels (1-50)
+    public var blendAmount: Float    // Blend with original (0.0-1.0)
+
+    public init(
+        isEnabled: Bool = false,
+        threshold: Float = 0.7,
+        intensity: Float = 1.2,
+        blurRadius: Float = 15.0,
+        blendAmount: Float = 0.3
+    ) {
+        self.isEnabled = isEnabled
+        self.threshold = threshold
+        self.intensity = intensity
+        self.blurRadius = blurRadius
+        self.blendAmount = blendAmount
+    }
+
+    /// Check if bloom has visible effect
+    public var hasActiveEffects: Bool {
+        isEnabled && intensity > 0.01 && blurRadius > 0.5
+    }
+
+    // MARK: - Backward Compatibility
+
+    /// Alias for blurRadius (для совместимости со старым API)
+    public var radius: Float {
+        get { blurRadius }
+        set { blurRadius = newValue }
+    }
+}
+
+// MARK: - Phosphor Mask Settings (CRT Royale)
+
+/// CRT phosphor mask settings for aperture grille simulation
+public struct PhosphorMaskSettings: Equatable, Sendable {
+    public var isEnabled: Bool = false
+    public var intensity: Float = 0.8     // Mask intensity (0.0-1.0)
+    public var frequency: Float = 1.0     // Stripe frequency multiplier
+
+    public init(
+        isEnabled: Bool = false,
+        intensity: Float = 0.8,
+        frequency: Float = 1.0
+    ) {
+        self.isEnabled = isEnabled
+        self.intensity = intensity
+        self.frequency = frequency
+    }
+
+    /// Check if phosphor mask is effectively active
+    public var hasActiveEffects: Bool {
+        isEnabled && intensity > 0.01
+    }
+}
+
 // v4.6.0: Professional CRT Effect Settings
 public struct CRTEffectSettings: Equatable, Sendable {
   public var algorithm: CRTAlgorithm = .royale
@@ -604,12 +659,13 @@ public enum PostEffectType: String, CaseIterable, Identifiable, Sendable {
   case grain = "grain"
   case scanlines = "scanlines"
   case crt = "crt"
+  case phosphorMask = "phosphor_mask" // CRT Phosphor Mask effect
   case abyss = "abyss" // PHASE 2: Gravitational lens distortion
   case lumaBreathing = "luma_breathing" // Luma pulse / breathing glow
   case textOverlay = "text_overlay"
-  
+
   public var id: String { rawValue }
-  
+
   public var label: String {
     switch self {
     case .bloom: return "BLOOM"
@@ -617,6 +673,7 @@ public enum PostEffectType: String, CaseIterable, Identifiable, Sendable {
     case .grain: return "GRAIN"
     case .scanlines: return "SCANLINES"
     case .crt: return "CRT"
+    case .phosphorMask: return "PHOSPHOR"
     case .abyss: return "ABYSS"
     case .lumaBreathing: return "LUMA"
     case .textOverlay: return "TEXT OVERLAY"
@@ -630,6 +687,7 @@ public enum PostEffectType: String, CaseIterable, Identifiable, Sendable {
     case .grain: return "Grain"
     case .scanlines: return "Scanlines"
     case .crt: return "CRT"
+    case .phosphorMask: return "Phosphor Mask"
     case .abyss: return "Abyss"
     case .lumaBreathing: return "Luma Breathing"
     case .textOverlay: return "Text Overlay"
@@ -646,6 +704,7 @@ public struct PostEffects: Equatable, Sendable {
   public var grain = GrainSettings()
   public var scanlines = ScanlinesSettings()
   public var crt = CRTSettings()
+  public var phosphorMask = PhosphorMaskSettings()
 
   // PHASE 2: Abyss (gravitational lens distortion)
   public var abyssEnabled: Bool = false
@@ -660,18 +719,7 @@ public struct PostEffects: Equatable, Sendable {
 
   public var textOverlayEnabled: Bool = false
 
-  // Nested settings structs
-  public struct BloomSettings: Equatable, Sendable {
-    public var isEnabled: Bool = false
-    public var intensity: Float = 0.5
-    public var radius: Float = 15.0
 
-    public init(isEnabled: Bool = false, intensity: Float = 0.5, radius: Float = 15.0) {
-      self.isEnabled = isEnabled
-      self.intensity = intensity
-      self.radius = radius
-    }
-  }
 
   public struct VignetteSettings: Equatable, Sendable {
     public var isEnabled: Bool = false
@@ -717,13 +765,14 @@ public struct PostEffects: Equatable, Sendable {
   // This ensures consistent, predictable results when stacking effects
   public static let effectOrder: [PostEffectType] = [
     .bloom,         // 1. Add glow first (multiplicative)
-    .lumaBreathing, // 2. Pulse bright areas (before distortion)
-    .abyss,         // 3. Distort space (geometric)
-    .vignette,      // 4. Darken edges (before adding noise)
-    .grain,         // 5. Add texture (before scan effects)
-    .scanlines,     // 6. Horizontal lines (before CRT curvature)
-    .crt,           // 7. Screen curvature (spatial distortion)
-    .textOverlay    // 8. Text on top (always last)
+    .phosphorMask,  // 2. Apply phosphor mask (before other effects)
+    .lumaBreathing, // 3. Pulse bright areas (before distortion)
+    .abyss,         // 4. Distort space (geometric)
+    .vignette,      // 5. Darken edges (before adding noise)
+    .grain,         // 6. Add texture (before scan effects)
+    .scanlines,     // 7. Horizontal lines (before CRT curvature)
+    .crt,           // 8. Screen curvature (spatial distortion)
+    .textOverlay    // 9. Text on top (always last)
   ]
 
   public init() {}
@@ -733,6 +782,7 @@ public struct PostEffects: Equatable, Sendable {
     Self.effectOrder.filter { type in
       switch type {
       case .bloom: return bloomEnabled
+      case .phosphorMask: return phosphorMask.isEnabled
       case .vignette: return vignetteEnabled
       case .grain: return grainEnabled
       case .scanlines: return scanlinesEnabled
@@ -748,6 +798,7 @@ public struct PostEffects: Equatable, Sendable {
   public func isEnabled(_ effect: PostEffectType) -> Bool {
     switch effect {
     case .bloom: return bloom.isEnabled
+    case .phosphorMask: return phosphorMask.isEnabled
     case .vignette: return vignette.isEnabled
     case .grain: return grain.isEnabled
     case .scanlines: return scanlines.isEnabled
@@ -765,6 +816,7 @@ public struct PostEffects: Equatable, Sendable {
   public mutating func toggleEffect(_ effect: PostEffectType, isEnabled: Bool) {
     switch effect {
     case .bloom: bloom.isEnabled = isEnabled
+    case .phosphorMask: phosphorMask.isEnabled = isEnabled
     case .vignette: vignette.isEnabled = isEnabled
     case .grain: grain.isEnabled = isEnabled
     case .scanlines: scanlines.isEnabled = isEnabled
@@ -935,6 +987,7 @@ public struct ProcessingSettings: Equatable, Sendable {
   public var asciiSettings: ASCIISettings
   public var glitchSettings: GlitchSettings
   public var vhsSettings: VHSSettings
+  public var bayerDitherSettings: BayerDitherSettings
 
   // --- Generative Source Configs (v4.7) ---
   public var generativeSettings: GenerativeSettings
@@ -975,6 +1028,7 @@ public struct ProcessingSettings: Equatable, Sendable {
     asciiSettings: ASCIISettings = ASCIISettings(),
     glitchSettings: GlitchSettings = GlitchSettings(),
     vhsSettings: VHSSettings = VHSSettings(),
+    bayerDitherSettings: BayerDitherSettings = BayerDitherSettings(),
     generativeSettings: GenerativeSettings = GenerativeSettings(),
     postEffects: PostEffects = PostEffects(),
     parallaxEnabled: Bool = false,
@@ -1001,6 +1055,7 @@ public struct ProcessingSettings: Equatable, Sendable {
     self.asciiSettings = asciiSettings
     self.glitchSettings = glitchSettings
     self.vhsSettings = vhsSettings
+    self.bayerDitherSettings = bayerDitherSettings
     self.generativeSettings = generativeSettings
     self.postEffects = postEffects
     self.parallaxEnabled = parallaxEnabled
@@ -1014,10 +1069,10 @@ public struct ProcessingSettings: Equatable, Sendable {
       let fallback = Palette(name: "Noir", hexColors: ["#000000", "#ffffff"])
       let terminalPalette = palettes.first(where: { $0.name == "Terminal" }) ?? palettes.first ?? fallback
       return ProcessingSettings(
-          ditherMethod: .twoRowSierra,
+          ditherMethod: .bayer,
           palette: terminalPalette,
-          ditherSettings: DitherSettings(method: .twoRowSierra),
-          asciiSettings: ASCIISettings(style: .minimal, cellSize: 8, inverted: false, colorMode: true)
+          ditherSettings: DitherSettings(method: .bayer),
+          asciiSettings: ASCIISettings(style: .standard, cellSize: 8, inverted: false, colorMode: true)
       )
   }
 
@@ -1114,7 +1169,7 @@ public let defaultPalettes: [Palette] = [
   // Noir category
   Palette(name: "Noir", hexColors: ["#000000", "#1a1a1a", "#333333", "#cccccc", "#ffffff"]),
   Palette(name: "Ink and Paper", hexColors: ["#fffef0", "#2a2a2a", "#1a1a1a"]),
-  Palette(name: "Terminal", hexColors: ["#001100", "#00ff00"]),
+  Palette(name: "Terminal", hexColors: ["#000000", "#00ff00"]),
   Palette(name: "Amber Glow", hexColors: ["#000000", "#331100", "#ff6600", "#ffaa00", "#ffdd99"]),
   
   // Retro Gaming

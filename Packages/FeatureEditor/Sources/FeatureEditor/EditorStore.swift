@@ -17,6 +17,7 @@ import UIKit
 import Combine
 import QuartzCore
 import ImageProcessing
+import Metal
 #if canImport(os.signpost)
 import os.signpost
 #endif
@@ -46,6 +47,43 @@ public final class EditorStore {
 
     /// Currently selected tab
     public var selectedTab: EditorTab = .effects
+
+    /// Bayer dither settings
+    public var bayerDitherSettings: BayerDitherSettings = BayerDitherSettings() {
+        didSet {
+            if bayerDitherSettings != oldValue {
+                scheduleProcessing()
+            }
+        }
+    }
+
+    /// Advanced bloom settings for multi-pass pipeline
+    public var bloomSettings: BloomSettings = BloomSettings(isEnabled: false) {
+        didSet {
+            if bloomSettings != oldValue {
+                // Sync with post-effects bloom settings
+                settings.postEffects.bloom.isEnabled = bloomSettings.isEnabled
+                settings.postEffects.bloom.intensity = bloomSettings.intensity
+                settings.postEffects.bloom.blurRadius = bloomSettings.blurRadius
+                settings.postEffects.bloom.threshold = bloomSettings.threshold
+                settings.postEffects.bloom.blendAmount = bloomSettings.blendAmount
+                scheduleProcessing()
+            }
+        }
+    }
+
+    /// Phosphor mask settings for CRT Royale simulation
+    public var phosphorMaskSettings: PhosphorMaskSettings = PhosphorMaskSettings() {
+        didSet {
+            if phosphorMaskSettings != oldValue {
+                // Sync with post-effects phosphor mask settings
+                settings.postEffects.phosphorMask.isEnabled = phosphorMaskSettings.isEnabled
+                settings.postEffects.phosphorMask.intensity = phosphorMaskSettings.intensity
+                settings.postEffects.phosphorMask.frequency = phosphorMaskSettings.frequency
+                scheduleProcessing()
+            }
+        }
+    }
 
     // MARK: - Computed Properties for UI Binding
 
@@ -77,6 +115,8 @@ public final class EditorStore {
             return .ascii
         case .glitch:
             return .glitch
+        case .bayerDither:
+            return .bayerDither
         case .original, .vhs:
             return .none
         }
@@ -90,6 +130,8 @@ public final class EditorStore {
             return .ascii
         case .glitch:
             return .glitch
+        case .bayerDither:
+            return .bayerDither
         case .none:
             return .original
         }
@@ -98,19 +140,11 @@ public final class EditorStore {
     public func setDitherStyle(_ style: DitherStyle) {
         let method: DitherMethod
         switch style {
-        case .floydSteinberg: method = .floydSteinberg
-        case .atkinson: method = .atkinson
         case .bayer: method = .bayer
-        case .ordered: method = .ordered
-        case .sierra: method = .sierra
-        case .twoRowSierra: method = .twoRowSierra
-        case .sierraLite: method = .sierraLite
-        case .jarvis: method = .jarvis
-        case .stucki: method = .stucki
-        case .burkes: method = .burkes
         }
         settings.ditherMethod = method
         settings.ditherSettings.method = method
+
         scheduleProcessing()
     }
 
@@ -118,9 +152,6 @@ public final class EditorStore {
         let asciiMode: ASCIIMode
         switch style {
         case .standard: asciiMode = .standard
-        case .dense: asciiMode = .dense
-        case .minimal: asciiMode = .minimal
-        case .blocks: asciiMode = .standard // Map blocks to standard
         }
         settings.asciiSettings.style = asciiMode
         scheduleProcessing()
@@ -142,26 +173,17 @@ public final class EditorStore {
 
     public var currentDitherStyle: DitherStyle {
         switch settings.ditherSettings.method {
-        case .floydSteinberg: return .floydSteinberg
-        case .atkinson: return .atkinson
         case .bayer: return .bayer
-        case .ordered: return .ordered
-        case .sierra: return .sierra
-        case .twoRowSierra: return .twoRowSierra
-        case .sierraLite: return .sierraLite
-        case .jarvis: return .jarvis
-        case .stucki: return .stucki
-        case .burkes: return .burkes
-        default: return .floydSteinberg
+        default: return .bayer
         }
     }
 
     public var currentASCIIStyle: ASCIIStyle {
         switch settings.asciiSettings.style {
         case .standard: return .standard
-        case .dense: return .dense
-        case .minimal: return .minimal
         case .none: return .standard
+        case .dense: return .standard
+        case .minimal: return .standard
         }
     }
 
@@ -175,6 +197,12 @@ public final class EditorStore {
         settings.postEffects.grain.isEnabled ||
         (settings.mainEffect == .glitch && settings.glitchSettings.hasActiveEffects) ||
         settings.generativeSettings.source != .none
+    }
+
+    /// True when Bayer dithering requires animation (currently none)
+    public var requiresBayerAnimation: Bool {
+        // For ordinary Bayer Dithering, animation is not needed
+        return false
     }
 
 
@@ -205,7 +233,7 @@ public final class EditorStore {
 
     public var isPaletteSupported: Bool {
         switch effectMode {
-        case .dither: return true
+        case .dither, .bayerDither: return true
         case .ascii: return true
         case .glitch, .none: return false
         }
@@ -239,10 +267,12 @@ public final class EditorStore {
                 brightness: Float(settings.brightness) / 100.0 + 1.0,
                 saturation: Float(settings.saturation),
                 detail: Float(settings.maskIntensity),
-                bloom: AdjustmentSettings.BloomSettings(
+                bloom: BloomSettings(
                     isEnabled: settings.postEffects.bloom.isEnabled,
+                    threshold: settings.postEffects.bloom.threshold,
                     intensity: settings.postEffects.bloom.intensity * 50.0,
-                    radius: settings.postEffects.bloom.radius
+                    blurRadius: settings.postEffects.bloom.blurRadius,
+                    blendAmount: settings.postEffects.bloom.blendAmount
                 )
             )
         }
@@ -252,8 +282,10 @@ public final class EditorStore {
             settings.saturation = newValue.saturation
             settings.maskIntensity = Double(newValue.detail)
             settings.postEffects.bloom.isEnabled = newValue.bloom.isEnabled
+            settings.postEffects.bloom.threshold = newValue.bloom.threshold
             settings.postEffects.bloom.intensity = newValue.bloom.intensity / 50.0
-            settings.postEffects.bloom.radius = newValue.bloom.radius
+            settings.postEffects.bloom.blurRadius = newValue.bloom.blurRadius
+            settings.postEffects.bloom.blendAmount = newValue.bloom.blendAmount
             scheduleProcessing()
         }
     }
@@ -401,9 +433,9 @@ public final class EditorStore {
 
     // MARK: - Processing
 
-    /// Processing debounce interval in nanoseconds (200ms)
-    /// Increased from 150ms for better performance during rapid slider drags
-    private static let processingDebounceNs: UInt64 = 200_000_000
+    /// Processing debounce interval in nanoseconds (250ms)
+    /// Increased from 200ms to reduce rate limiting messages during rapid slider drags
+    private static let processingDebounceNs: UInt64 = 250_000_000
 
     public func scheduleProcessing() {
         let currentSettings = previewSettings
@@ -471,6 +503,7 @@ public final class EditorStore {
     private func buildProcessingSettings(exportTime: Float? = nil) -> ProcessingSettings {
         // Create a copy of current settings and set exportTime if provided
         var processingSettings = settings
+        processingSettings.bayerDitherSettings = bayerDitherSettings
         if let exportTime = exportTime {
             processingSettings.exportTime = exportTime
         }
@@ -538,8 +571,11 @@ public final class EditorStore {
 
         let settings = previewSettings
 
+        // Reduced logging to prevent rate limiting messages
         #if DEBUG
-        print("[EditorStore] Processing: \(effectMode), Dither: \(settings.ditherSettings.method), Palette: \(selectedPalette.rawValue), ExportTime: \(settings.exportTime ?? 0)")
+        if settings.exportTime == nil { // Only log for preview processing, not animation frames
+            print("[EditorStore] Processing: \(effectMode), Dither: \(settings.ditherSettings.method), Palette: \(selectedPalette.rawValue)")
+        }
         #endif
 
         do {
@@ -632,7 +668,7 @@ public final class EditorStore {
     }
 
     public func setBloomRadius(_ value: Float) {
-        adjustments.bloom.radius = min(100, max(0, value))
+        adjustments.bloom.blurRadius = min(100, max(0, value))
         if adjustments.bloom.isEnabled { scheduleProcessing() }
     }
 

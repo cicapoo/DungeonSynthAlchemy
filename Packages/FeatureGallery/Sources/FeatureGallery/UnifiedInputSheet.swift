@@ -87,11 +87,21 @@ public struct UnifiedInputSheet: View {
   
   private var libraryTabContent: some View {
     VStack {
-      PhotosPicker(
-        selection: $selectedPhotos,
-        maxSelectionCount: 1,
-        matching: .images
-      ) {
+      Button(action: {
+        // Use system photo picker via UIApplication
+        let picker = UIImagePickerController()
+        picker.sourceType = .photoLibrary
+        picker.delegate = PhotoPickerDelegate { image, data in
+          onImageSelected(image, data)
+          dismiss()
+        }
+
+        // Find the current view controller to present the picker
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let rootViewController = windowScene.windows.first?.rootViewController {
+          rootViewController.present(picker, animated: true)
+        }
+      }) {
         Label("Select from Photo Library", systemImage: "photo.on.rectangle")
           .frame(maxWidth: .infinity)
           .padding()
@@ -99,13 +109,10 @@ public struct UnifiedInputSheet: View {
           .foregroundColor(.white)
           .cornerRadius(10)
       }
-      .onChange(of: selectedPhotos) { _, newValue in
-        loadPhotosPickerSelection(newValue)
-      }
       .padding()
-      
+
       Spacer()
-      
+
       Text("Tap to browse your photo library")
         .font(.caption)
         .foregroundColor(.secondary)
@@ -354,6 +361,28 @@ private struct GenerativePreviewCard: View {
         print("Failed to generate full-size image: \(error)")
       }
     }
+  }
+}
+
+// MARK: - Photo Picker Delegate
+
+private class PhotoPickerDelegate: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+  let onImageSelected: (UIImage, Data?) -> Void
+
+  init(onImageSelected: @escaping (UIImage, Data?) -> Void) {
+    self.onImageSelected = onImageSelected
+  }
+
+  func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+    if let image = info[.originalImage] as? UIImage,
+       let data = image.jpegData(compressionQuality: 1.0) {
+      onImageSelected(image, data)
+    }
+    picker.dismiss(animated: true)
+  }
+
+  func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+    picker.dismiss(animated: true)
   }
 }
 
