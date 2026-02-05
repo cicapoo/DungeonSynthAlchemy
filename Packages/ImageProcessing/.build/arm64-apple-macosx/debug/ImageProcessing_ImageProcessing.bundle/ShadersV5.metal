@@ -102,12 +102,12 @@ struct GeneratorParamsV5 {
 // MARK: - Helper Functions
 
 /// Simple random number generator
-float random(uint2 coord, uint seed) {
+float randomV5(uint2 coord, uint seed) {
     return fract(sin(dot(float2(coord), float2(12.9898, 78.233)) + float(seed)) * 43758.5453);
 }
 
 /// Convert RGB to HSV
-float3 rgbToHsv(float3 rgb) {
+float3 rgbToHsvV5(float3 rgb) {
     float maxVal = max(max(rgb.r, rgb.g), rgb.b);
     float minVal = min(min(rgb.r, rgb.g), rgb.b);
     float delta = maxVal - minVal;
@@ -131,7 +131,7 @@ float3 rgbToHsv(float3 rgb) {
 }
 
 /// Convert HSV to RGB
-float3 hsvToRgb(float3 hsv) {
+float3 hsvToRgbV5(float3 hsv) {
     float h = hsv.x * 6.0;
     float s = hsv.y;
     float v = hsv.z;
@@ -181,13 +181,13 @@ kernel void preprocessKernelArgumentBufferV5(
     color.rgb += params.brightness;
     
     // Apply saturation
-    float3 hsv = rgbToHsv(color.rgb);
+    float3 hsv = rgbToHsvV5(color.rgb);
     hsv.y *= params.saturation;
-    color.rgb = hsvToRgb(hsv);
+    color.rgb = hsvToRgbV5(hsv);
     
     // Apply grain
     if (params.grainStrength > 0.0) {
-        float noise = random(gid, params.seed) * 2.0 - 1.0;
+        float noise = randomV5(gid, params.seed) * 2.0 - 1.0;
         color.rgb += noise * params.grainStrength;
     }
     
@@ -424,7 +424,7 @@ kernel void cellularAutomataV5(
     }
     
     // Initialize cell state based on position and seed
-    float cellState = random(gid, params.seed);
+    float cellState = randomV5(gid, params.seed);
     
     // Simple Rule 30 cellular automaton simulation
     // (simplified for single-pass rendering)

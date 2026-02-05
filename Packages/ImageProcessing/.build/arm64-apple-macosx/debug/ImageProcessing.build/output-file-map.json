@@ -114,6 +114,13 @@
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader.swiftdeps",
     "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader.dia"
   },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalSynchronizationManager.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalSynchronizationManager.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalSynchronizationManager.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalSynchronizationManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalSynchronizationManager.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalSynchronizationManager.dia"
+  },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Models.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/Models.d",
     "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/Models.swift.o",

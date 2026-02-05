@@ -16,7 +16,9 @@ public final class MetalFXUpscaler {
     private let commandQueue: MTLCommandQueue
     
     // Metal FX spatial scaler (created per upscale operation due to varying dimensions)
+    #if canImport(MetalFX)
     private var cachedScalers: [ScalerKey: MTLFXSpatialScaler] = [:]
+    #endif
     
     // Fallback to nearest neighbor for unsupported configurations
     private let nearestNeighborPipeline: MTLComputePipelineState?
@@ -100,6 +102,7 @@ public final class MetalFXUpscaler {
         )
         
         // Get or create spatial scaler
+        #if canImport(MetalFX)
         let scaler: MTLFXSpatialScaler
         if let cached = cachedScalers[key] {
             scaler = cached
@@ -125,6 +128,10 @@ public final class MetalFXUpscaler {
                 cachedScalers[key] = scaler
             }
         }
+        #else
+        print("[MetalFXUpscaler] MetalFX not available, fallback required")
+        return nil
+        #endif
         
         // Create output texture
         let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
@@ -151,12 +158,14 @@ public final class MetalFXUpscaler {
             return nil
         }
         
+        #if canImport(MetalFX)
         // Set scaler inputs
         scaler.colorTexture = inputTexture
         scaler.outputTexture = outputTexture
         
         // Encode upscaling operation
         scaler.encode(commandBuffer: commandBuffer)
+        #endif
         
         // Commit and wait
         commandBuffer.commit()
@@ -222,7 +231,9 @@ public final class MetalFXUpscaler {
     
     /// Clear scaler cache (call when memory pressure is detected)
     public func clearCache() {
+        #if canImport(MetalFX)
         cachedScalers.removeAll()
+        #endif
     }
 }
 
