@@ -17,6 +17,7 @@ public final class ImageProcessor {
     private let imageGenerator: ImageGenerator?
     private let ciContext = CIContext()
     private let maxBaseDimension: CGFloat
+    private let syncManager: UniversalSynchronizationManager?
 
     public init?() {
         guard let device = MTLCreateSystemDefaultDevice(),
@@ -33,6 +34,7 @@ public final class ImageProcessor {
         self.metalDitherer = MetalDitherer(device: device)
         self.imageGenerator = try? ImageGenerator(device: device)
         self.maxBaseDimension = Self.baseMaxDimension(for: device)
+        self.syncManager = UniversalSynchronizationManager(device: device)
     }
 
     // MARK: - Main Processing Method
