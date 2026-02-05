@@ -2,6 +2,13 @@
   "": {
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/master.swiftdeps"
   },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ASCIIEffect.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ASCIIEffect.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ASCIIEffect.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ASCIIEffect~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ASCIIEffect.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ASCIIEffect.dia"
+  },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/AmbientLightManager.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/AmbientLightManager.d",
     "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/AmbientLightManager.swift.o",
@@ -9,12 +16,47 @@
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/AmbientLightManager.swiftdeps",
     "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/AmbientLightManager.dia"
   },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ArgumentBufferManager.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentBufferManager.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentBufferManager.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentBufferManager~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentBufferManager.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentBufferManager.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ArgumentEncoderManagerV5.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentEncoderManagerV5.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentEncoderManagerV5.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentEncoderManagerV5~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentEncoderManagerV5.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ArgumentEncoderManagerV5.dia"
+  },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DepthManager.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DepthManager.d",
     "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DepthManager.swift.o",
     "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DepthManager~partial.swiftmodule",
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DepthManager.swiftdeps",
     "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DepthManager.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/DitherEffect.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DitherEffect.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DitherEffect.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DitherEffect~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DitherEffect.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DitherEffect.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/EffectsSupport.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/EffectsSupport.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/EffectsSupport.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/EffectsSupport~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/EffectsSupport.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/EffectsSupport.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/FrameProcessor.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/FrameProcessor.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/FrameProcessor.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/FrameProcessor~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/FrameProcessor.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/FrameProcessor.dia"
   },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ImageGenerator.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ImageGenerator.d",
@@ -37,6 +79,41 @@
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDitherer.swiftdeps",
     "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDitherer.dia"
   },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalDithererV5Extensions.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDithererV5Extensions.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDithererV5Extensions.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDithererV5Extensions~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDithererV5Extensions.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalDithererV5Extensions.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalFXUpscaler.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalFXUpscaler.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalFXUpscaler.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalFXUpscaler~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalFXUpscaler.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalFXUpscaler.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalProcessingView.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalProcessingView.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalProcessingView.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalProcessingView~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalProcessingView.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalProcessingView.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalRenderer.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalRenderer.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalRenderer.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalRenderer~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalRenderer.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalRenderer.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/MetalShaderLoader.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/MetalShaderLoader.dia"
+  },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/Models.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/Models.d",
     "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/Models.swift.o",
@@ -44,12 +121,33 @@
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/Models.swiftdeps",
     "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/Models.dia"
   },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ShaderParametersV5.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderParametersV5.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderParametersV5.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderParametersV5~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderParametersV5.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderParametersV5.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/ShaderSettings.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderSettings.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderSettings.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderSettings~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderSettings.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/ShaderSettings.dia"
+  },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/TextureResourceManager.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/TextureResourceManager.d",
     "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/TextureResourceManager.swift.o",
     "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/TextureResourceManager~partial.swiftmodule",
     "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/TextureResourceManager.swiftdeps",
     "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/TextureResourceManager.dia"
+  },
+  "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/Sources/ImageProcessing/VideoProcessor.swift": {
+    "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/VideoProcessor.d",
+    "object": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/VideoProcessor.swift.o",
+    "swiftmodule": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/VideoProcessor~partial.swiftmodule",
+    "swift-dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/VideoProcessor.swiftdeps",
+    "diagnostics": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/VideoProcessor.dia"
   },
   "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/DerivedSources/resource_bundle_accessor.swift": {
     "dependencies": "/Users/dmitriipechenin/Desktop/Новый Проект АйОС/DungeonSynthAlchemy/Packages/ImageProcessing/.build/arm64-apple-macosx/debug/ImageProcessing.build/resource_bundle_accessor.d",

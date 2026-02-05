@@ -71,8 +71,13 @@ public struct ToolbarView: View {
                         isOn: Binding(
                             get: { editorData.settings.postEffects.isActive(effect) },
                             set: { isActive in
-                                editorData.settings.postEffects.setActive(effect, isActive: isActive)
-                                editorData.scheduleProcessing()
+                                switch effect {
+                                case .bloom:
+                                    editorData.bloomSettings.isEnabled = isActive
+                                default:
+                                    editorData.settings.postEffects.setActive(effect, isActive: isActive)
+                                    editorData.scheduleProcessing()
+                                }
                             }
                         ),
                         labelFont: .system(size: 10, weight: .bold),
@@ -129,35 +134,6 @@ public struct ToolbarView: View {
                 )
             }
 
-            if editorData.settings.postEffects.isActive(.scanlines) {
-                CompactSlider(
-                    title: "Scanlines",
-                    value: Binding(
-                        get: { Int(editorData.settings.postEffects.scanlines.intensity * 100) },
-                        set: { editorData.settings.postEffects.scanlines.intensity = Float($0) / 100.0
-                               editorData.scheduleProcessing() }
-                    ),
-                    range: 0...100,
-                    labelFont: .system(size: 10),
-                    labelColor: iOS26Theme.acidAccent,
-                    tint: iOS26Theme.acidAccent
-                )
-            }
-
-            if editorData.settings.postEffects.isActive(.crt) {
-                CompactSlider(
-                    title: "CRT",
-                    value: Binding(
-                        get: { Int(editorData.settings.postEffects.crt.intensity * 100) },
-                        set: { editorData.settings.postEffects.crt.intensity = Float($0) / 100.0
-                               editorData.scheduleProcessing() }
-                    ),
-                    range: 0...100,
-                    labelFont: .system(size: 10),
-                    labelColor: iOS26Theme.acidAccent,
-                    tint: iOS26Theme.acidAccent
-                )
-            }
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 8)

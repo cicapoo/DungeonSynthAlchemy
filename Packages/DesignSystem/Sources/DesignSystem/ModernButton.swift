@@ -97,7 +97,8 @@ public struct ModernButton: View {
     .disabled(!isEnabled || isLoading)
     .contentTransition(.symbolEffect(.replace))
     .accessibilityLabel(label)
-    .accessibilityHint(isLoading ? "Loading" : "")
+    .accessibilityHint(isLoading ? "Loading" : "Double tap to activate")
+    .accessibilityAddTraits(isEnabled ? .isButton : [])
   }
 }
 

@@ -5,7 +5,7 @@
 // - Effects (Mutually Exclusive: Dither, ASCII, Glitch)
 // - Palette (Color lookup swatches)
 // - Adjustments (Brightness, Contrast, Detail, Bloom)
-// - CRT (Overlay shader)
+// - Scanlines (Overlay)
 //
 // Visual Style: Dark Mode, SF Mono values, SF Pro labels
 // Swift 6 / iOS 17+ / SwiftUI
@@ -83,12 +83,14 @@ public struct EditorToolbar: View {
         switch store.selectedTab {
         case .effects:
             effectsPanel
+        case .shaders:
+            shaderEffectsPanel
         case .palette:
             palettePanel
         case .adjustments:
             adjustmentsPanel
-        case .crt:
-            crtPanel
+        case .scanlines:
+            scanlinesPanel
         case .luma:
             lumaPanel
         }
@@ -160,9 +162,11 @@ extension EditorToolbar {
         }
     }
     
+    // v4.8.0: Unified dithering - all modes shown
+    // v5.0.3: VHS mode removed from codebase
     private var effectModeSelector: some View {
         HStack(spacing: 0) {
-            ForEach(EffectMode.allCases.filter { $0 != .bayerDither }) { mode in
+            ForEach(EffectMode.allCases) { mode in
                 effectModeButton(for: mode)
             }
         }
@@ -191,6 +195,8 @@ extension EditorToolbar {
         .padding(2)
     }
     
+    // v4.8.0: Unified dithering - .dither now shows BayerDitherControls
+    // v5.0.0: Added VHS settings
     @ViewBuilder
     private var effectSettingsView: some View {
         switch store.effectMode {
@@ -198,16 +204,14 @@ extension EditorToolbar {
             EmptyView()
 
         case .dither:
-            ditherSettingsView
+            // v4.8.0: Unified Bayer ordered dithering controls
+            BayerDitherControls(store: store)
 
         case .ascii:
             asciiSettingsView
 
         case .glitch:
             glitchSettingsView
-
-        case .bayerDither:
-            BayerDitherControls(store: store)
         }
     }
     
@@ -264,24 +268,443 @@ extension EditorToolbar {
     // MARK: - ASCII Settings
     
     private var asciiSettingsView: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 12) {
+                // Style Picker
+                HStack {
+                    Text("Style")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(ToolbarTheme.secondaryText)
+
+                    Spacer()
+
+                    Menu {
+                        ForEach(ASCIIStyle.allCases, id: \.self) { style in
+                            Button {
+                                store.setASCIIStyle(style)
+                                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                            } label: {
+                                HStack {
+                                    Text(style.label)
+                                    if store.currentASCIIStyle == style {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(store.currentASCIIStyle.label)
+                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 10))
+                        }
+                        .foregroundColor(ToolbarTheme.active)
+                    }
+                }
+
+                // Content Analysis Picker
+                HStack {
+                    Text("Content")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(ToolbarTheme.secondaryText)
+
+                    Spacer()
+
+                    Menu {
+                        ForEach(ContentAnalysis.allCases, id: \.self) { mode in
+                            Button {
+                                store.setASCIIContentAnalysis(mode)
+                                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                            } label: {
+                                HStack {
+                                    Text(mode.displayName)
+                                    if store.settings.asciiSettings.contentAnalysis == mode {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(store.settings.asciiSettings.contentAnalysis.displayName)
+                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 10))
+                        }
+                        .foregroundColor(ToolbarTheme.active)
+                    }
+                }
+
+                // Cell Size Strategy Picker
+                HStack {
+                    Text("Cell Fit")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(ToolbarTheme.secondaryText)
+
+                    Spacer()
+
+                    Menu {
+                        ForEach(CellSizeStrategy.allCases, id: \.self) { mode in
+                            Button {
+                                store.setASCIICellSizeStrategy(mode)
+                                UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+                            } label: {
+                                HStack {
+                                    Text(mode.displayName)
+                                    if store.settings.asciiSettings.cellSizeStrategy == mode {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(store.settings.asciiSettings.cellSizeStrategy.displayName)
+                                .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            Image(systemName: "chevron.up.chevron.down")
+                                .font(.system(size: 10))
+                        }
+                        .foregroundColor(ToolbarTheme.active)
+                    }
+                }
+
+                // Cell Size Slider
+                EditorSlider(
+                    label: "Cell Size",
+                    value: Binding(
+                        get: { Double(store.settings.asciiSettings.cellSize) },
+                        set: { store.setASCIICellSize(Int($0)) }
+                    ),
+                    range: 4...20,
+                    step: 1
+                )
+
+                EditorSlider(
+                    label: "Readability",
+                    value: Binding(
+                        get: { Double(store.settings.asciiSettings.readabilityBoost) },
+                        set: { store.setASCIIReadabilityBoost(Float($0)) }
+                    ),
+                    range: 0...1,
+                    step: 0.05
+                )
+
+                EditorSlider(
+                    label: "Detail",
+                    value: Binding(
+                        get: { Double(store.settings.asciiSettings.detailPreservation) },
+                        set: { store.setASCIIDetailPreservation(Float($0)) }
+                    ),
+                    range: 0...1,
+                    step: 0.05
+                )
+
+                EditorSlider(
+                    label: "Edge",
+                    value: Binding(
+                        get: { Double(store.settings.asciiSettings.edgeEnhancement) },
+                        set: { store.setASCIIEdgeEnhancement(Float($0)) }
+                    ),
+                    range: 0...1,
+                    step: 0.05
+                )
+
+                EditorSlider(
+                    label: "Color",
+                    value: Binding(
+                        get: { Double(store.settings.asciiSettings.colorIntensity) },
+                        set: { store.setASCIIColorIntensity(Float($0)) }
+                    ),
+                    range: 0...1,
+                    step: 0.05
+                )
+            }
+            .padding(.bottom, 8)
+        }
+    }
+    
+    // MARK: - Glitch Settings
+    // v5.0.2: Changed from vertical to horizontal sliders
+
+    private var glitchSettingsView: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 12) {
+                EditorSlider(
+                    label: "RGB Split",
+                    value: Binding(
+                        get: { store.settings.glitchSettings.rgbSplit },
+                        set: { store.setGlitchRgbShift(Float($0)) }
+                    ),
+                    range: 0...4,
+                    step: 0.5
+                )
+
+                EditorSlider(
+                    label: "Scanlines",
+                    value: Binding(
+                        get: { store.settings.glitchSettings.lineTearing },
+                        set: { store.setGlitchScanlines(Float($0)) }
+                    ),
+                    range: 0...4,
+                    step: 0.5
+                )
+
+                EditorSlider(
+                    label: "Distortion",
+                    value: Binding(
+                        get: { store.settings.glitchSettings.blockDisplacement },
+                        set: { store.setGlitchDistortion(Float($0)) }
+                    ),
+                    range: 0...4,
+                    step: 0.5
+                )
+
+                EditorSlider(
+                    label: "Noise",
+                    value: Binding(
+                        get: { store.settings.glitchSettings.vhsEffect },
+                        set: { store.setGlitchNoise(Float($0)) }
+                    ),
+                    range: 0...2,
+                    step: 0.25
+                )
+
+                EditorSlider(
+                    label: "Glitch",
+                    value: Binding(
+                        get: { store.settings.glitchSettings.weirdSlices },
+                        set: { store.setGlitchGlitches(Float($0)) }
+                    ),
+                    range: 0...4,
+                    step: 0.5
+                )
+
+                EditorSlider(
+                    label: "Grain",
+                    value: Binding(
+                        get: { Double(store.settings.glitchSettings.intensity) },
+                        set: { store.setGlitchGrain(Float($0)) }
+                    ),
+                    range: 0...2,
+                    step: 0.1
+                )
+
+                EditorSlider(
+                    label: "Animation",
+                    value: Binding(
+                        get: { store.settings.glitchSettings.animationSpeed },
+                        set: { store.setGlitchAnimation(Float($0)) }
+                    ),
+                    range: 0...2,
+                    step: 0.1
+                )
+            }
+            .padding(.bottom, 8)
+        }
+    }
+}
+
+// MARK: - Shader Effects Panel
+
+extension EditorToolbar {
+
+    private var shaderEffectsPanel: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 16) {
+                shaderDitherSection
+
+                shaderSection(title: "Chromatic", isOn: shaderBinding(\.chromatic.isEnabled)) {
+                    EditorSlider(
+                        label: "Offset",
+                        value: shaderFloatBinding(\.chromatic.offset),
+                        range: 0.0...0.02,
+                        step: 0.001
+                    )
+                }
+
+                shaderSection(title: "Curvature", isOn: shaderBinding(\.curvature.isEnabled)) {
+                    EditorSlider(
+                        label: "Warp",
+                        value: shaderFloatBinding(\.curvature.warp),
+                        range: 0.0...0.6,
+                        step: 0.01
+                    )
+                }
+
+                shaderSection(title: "Jitter", isOn: shaderBinding(\.jitter.isEnabled)) {
+                    EditorSlider(
+                        label: "Intensity",
+                        value: shaderFloatBinding(\.jitter.intensity),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                }
+
+                shaderSection(title: "Warp", isOn: shaderBinding(\.warp.isEnabled)) {
+                    EditorSlider(
+                        label: "Amount",
+                        value: shaderFloatBinding(\.warp.amount),
+                        range: 0.0...0.6,
+                        step: 0.01
+                    )
+                }
+
+                shaderSection(title: "Scanline Glitch", isOn: shaderBinding(\.scanlineGlitch.isEnabled)) {
+                    EditorSlider(
+                        label: "Intensity",
+                        value: shaderFloatBinding(\.scanlineGlitch.intensity),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                    EditorSlider(
+                        label: "Frequency",
+                        value: shaderFloatBinding(\.scanlineGlitch.frequency),
+                        range: 0.5...12.0,
+                        step: 0.5
+                    )
+                }
+
+                shaderSection(title: "Noise", isOn: shaderBinding(\.noise.isEnabled)) {
+                    EditorSlider(
+                        label: "Intensity",
+                        value: shaderFloatBinding(\.noise.intensity),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                }
+
+                shaderSection(title: "Wave", isOn: shaderBinding(\.wave.isEnabled)) {
+                    EditorSlider(
+                        label: "Amplitude",
+                        value: shaderFloatBinding(\.wave.amplitude),
+                        range: 0.0...0.1,
+                        step: 0.005
+                    )
+                    EditorSlider(
+                        label: "Frequency",
+                        value: shaderFloatBinding(\.wave.frequency),
+                        range: 0.5...6.0,
+                        step: 0.1
+                    )
+                }
+
+                shaderSection(title: "Beams", isOn: shaderBinding(\.beams.isEnabled)) {
+                    EditorSlider(
+                        label: "Intensity",
+                        value: shaderFloatBinding(\.beams.intensity),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                }
+
+                shaderSection(title: "Grid", isOn: shaderBinding(\.grid.isEnabled)) {
+                    EditorSlider(
+                        label: "Size",
+                        value: shaderFloatBinding(\.grid.size),
+                        range: 4.0...64.0,
+                        step: 1.0
+                    )
+                    EditorSlider(
+                        label: "Opacity",
+                        value: shaderFloatBinding(\.grid.opacity),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                }
+
+                shaderSection(title: "Dot", isOn: shaderBinding(\.dot.isEnabled)) {
+                    EditorSlider(
+                        label: "Scale",
+                        value: shaderFloatBinding(\.dot.scale),
+                        range: 2.0...32.0,
+                        step: 1.0
+                    )
+                }
+
+                shaderSection(title: "Sepia", isOn: shaderBinding(\.sepia.isEnabled)) {
+                    EditorSlider(
+                        label: "Intensity",
+                        value: shaderFloatBinding(\.sepia.intensity),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                }
+
+                shaderSection(title: "Tint", isOn: shaderBinding(\.tint.isEnabled)) {
+                    EditorSlider(
+                        label: "Red",
+                        value: shaderFloatBinding(\.tint.r),
+                        range: 0.0...2.0,
+                        step: 0.05
+                    )
+                    EditorSlider(
+                        label: "Green",
+                        value: shaderFloatBinding(\.tint.g),
+                        range: 0.0...2.0,
+                        step: 0.05
+                    )
+                    EditorSlider(
+                        label: "Blue",
+                        value: shaderFloatBinding(\.tint.b),
+                        range: 0.0...2.0,
+                        step: 0.05
+                    )
+                }
+
+                shaderSection(title: "Ritual", isOn: shaderBinding(\.ritual.isEnabled)) {
+                    EditorSlider(
+                        label: "Threshold",
+                        value: shaderFloatBinding(\.ritual.threshold),
+                        range: 0.1...1.0,
+                        step: 0.05
+                    )
+                    EditorSlider(
+                        label: "Dither Scale",
+                        value: shaderFloatBinding(\.ritual.ditherScale),
+                        range: 1.0...8.0,
+                        step: 0.5
+                    )
+                }
+
+                shaderSection(title: "Blur", isOn: shaderBinding(\.blur.isEnabled)) {
+                    EditorSlider(
+                        label: "Strength",
+                        value: shaderFloatBinding(\.blur.strength),
+                        range: 0.0...1.0,
+                        step: 0.05
+                    )
+                }
+
+                toneMappingSection
+
+                shaderDebugSection
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+        }
+    }
+
+    private var shaderDitherSection: some View {
         VStack(spacing: 12) {
-            // Style Picker
             HStack {
-                Text("Style")
+                Text("Shader Dither")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(ToolbarTheme.secondaryText)
-                
+
                 Spacer()
-                
+
                 Menu {
-                    ForEach(ASCIIStyle.allCases, id: \.self) { style in
+                    ForEach(ShaderDitherType.allCases, id: \.self) { mode in
                         Button {
-                            store.setASCIIStyle(style)
+                            var effects = store.shaderEffects
+                            effects.ditherType = mode
+                            store.shaderEffects = effects
                             UIImpactFeedbackGenerator(style: .soft).impactOccurred()
                         } label: {
                             HStack {
-                                Text(style.label)
-                                if store.currentASCIIStyle == style {
+                                Text(mode.rawValue.capitalized)
+                                if store.shaderEffects.ditherType == mode {
                                     Image(systemName: "checkmark")
                                 }
                             }
@@ -289,7 +712,7 @@ extension EditorToolbar {
                     }
                 } label: {
                     HStack(spacing: 4) {
-                        Text(store.currentASCIIStyle.label)
+                        Text(store.shaderEffects.ditherType.rawValue.capitalized)
                             .font(.system(size: 12, weight: .medium, design: .monospaced))
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.system(size: 10))
@@ -297,62 +720,115 @@ extension EditorToolbar {
                     .foregroundColor(ToolbarTheme.active)
                 }
             }
-            
-            // Cell Size Slider
-            EditorSlider(
-                label: "Cell Size",
-                value: Binding(
-                    get: { Double(store.settings.asciiSettings.cellSize) },
-                    set: { store.setASCIICellSize(Int($0)) }
-                ),
-                range: 4...20,
-                step: 1
-            )
+
+            // v5.0.2: Vignette Curve with toggle
+            shaderSection(title: "Vignette Curve", isOn: shaderBinding(\.vignetteRoundnessEnabled)) {
+                EditorSlider(
+                    label: "Roundness",
+                    value: shaderFloatBinding(\.vignetteRoundness),
+                    range: 0.0...1.0,
+                    step: 0.05
+                )
+            }
         }
     }
-    
-    // MARK: - Glitch Settings
-    
-    private var glitchSettingsView: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: 16) {
-                GlitchSlider(label: "RGB", value: Binding(
-                    get: { store.settings.glitchSettings.rgbSplit },
-                    set: { store.setGlitchRgbShift(Float($0)) }
-                ), range: 0...4)
 
-                GlitchSlider(label: "Scan", value: Binding(
-                    get: { store.settings.glitchSettings.lineTearing },
-                    set: { store.setGlitchScanlines(Float($0)) }
-                ), range: 0...4)
+    private var toneMappingSection: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text("Tone Mapping")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(ToolbarTheme.secondaryText)
 
-                GlitchSlider(label: "Dist", value: Binding(
-                    get: { store.settings.glitchSettings.blockDisplacement },
-                    set: { store.setGlitchDistortion(Float($0)) }
-                ), range: 0...4)
-
-                GlitchSlider(label: "Noise", value: Binding(
-                    get: { store.settings.glitchSettings.vhsEffect },
-                    set: { store.setGlitchNoise(Float($0)) }
-                ), range: 0...2)
-
-                GlitchSlider(label: "Glitch", value: Binding(
-                    get: { store.settings.glitchSettings.weirdSlices },
-                    set: { store.setGlitchGlitches(Float($0)) }
-                ), range: 0...4)
-
-                GlitchSlider(label: "Grain", value: Binding(
-                    get: { Double(store.settings.glitchSettings.intensity) },
-                    set: { store.setGlitchGrain(Float($0)) }
-                ), range: 0...2)
-
-                GlitchSlider(label: "Anim", value: Binding(
-                    get: { store.settings.glitchSettings.animationSpeed },
-                    set: { store.setGlitchAnimation(Float($0)) }
-                ), range: 0...2)
+                Spacer()
             }
-            .padding(.horizontal, 4)
+
+            HStack {
+                Text("Negative")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(ToolbarTheme.secondaryText)
+
+                Spacer()
+
+                Toggle("", isOn: shaderBinding(\.tone.negativeEnabled))
+                    .labelsHidden()
+                    .tint(ToolbarTheme.accent)
+            }
+
+            // v5.0.2: Solarize with toggle
+            shaderSection(title: "Solarize", isOn: shaderBinding(\.tone.solarizeEnabled)) {
+                EditorSlider(
+                    label: "Amount",
+                    value: shaderFloatBinding(\.tone.solarizeAmount),
+                    range: 0.0...1.0,
+                    step: 0.05
+                )
+            }
         }
+    }
+
+    private var shaderDebugSection: some View {
+        HStack {
+            Text("Profiler")
+                .font(.system(size: 13, weight: .medium))
+                .foregroundColor(ToolbarTheme.secondaryText)
+
+            Spacer()
+
+            Toggle("", isOn: shaderBinding(\.showProfiler))
+                .labelsHidden()
+                .tint(ToolbarTheme.accent)
+        }
+    }
+
+    private func shaderSection<Content: View>(
+        title: String,
+        isOn: Binding<Bool>,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(ToolbarTheme.secondaryText)
+
+                Spacer()
+
+                Toggle("", isOn: isOn)
+                    .labelsHidden()
+                    .tint(ToolbarTheme.accent)
+            }
+
+            if isOn.wrappedValue {
+                VStack(spacing: 12) {
+                    content()
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: isOn.wrappedValue)
+    }
+
+    private func shaderBinding<T>(_ keyPath: WritableKeyPath<ShaderEffectsSettings, T>) -> Binding<T> {
+        Binding(
+            get: { store.shaderEffects[keyPath: keyPath] },
+            set: { newValue in
+                var effects = store.shaderEffects
+                effects[keyPath: keyPath] = newValue
+                store.shaderEffects = effects
+            }
+        )
+    }
+
+    private func shaderFloatBinding(_ keyPath: WritableKeyPath<ShaderEffectsSettings, Float>) -> Binding<Double> {
+        Binding(
+            get: { Double(store.shaderEffects[keyPath: keyPath]) },
+            set: { newValue in
+                var effects = store.shaderEffects
+                effects[keyPath: keyPath] = Float(newValue)
+                store.shaderEffects = effects
+            }
+        )
     }
 }
 
@@ -505,17 +981,21 @@ extension EditorToolbar {
                     step: 0.05
                 )
 
+                // Vignette Section (v5.0.0)
+                vignetteSection
+
+                // Grain Section (v5.0.0)
+                grainSection
+
                 // Advanced Bloom Section
                 advancedBloomSection
 
-                // Phosphor Mask Section
-                phosphorMaskSection
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
     }
-    
+
     private var advancedBloomSection: some View {
         VStack(spacing: 12) {
             // Header with toggle
@@ -526,7 +1006,10 @@ extension EditorToolbar {
 
                 Spacer()
 
-                Toggle("", isOn: $store.bloomSettings.isEnabled)
+                Toggle("", isOn: Binding(
+                    get: { store.bloomSettings.isEnabled },
+                    set: { store.bloomSettings.isEnabled = $0 }
+                ))
                     .labelsHidden()
                     .tint(ToolbarTheme.accent)
             }
@@ -581,122 +1064,129 @@ extension EditorToolbar {
         .animation(.easeInOut(duration: 0.2), value: store.bloomSettings.isEnabled)
     }
 
-    private var phosphorMaskSection: some View {
-        VStack(spacing: 12) {
-            // Header with toggle
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Phosphor Mask")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(ToolbarTheme.active)
+    // MARK: - Vignette Section (v5.0.0)
 
-                    Text("CRT Royale aperture grille")
-                        .font(.system(size: 11))
-                        .foregroundColor(ToolbarTheme.secondaryText)
-                }
+    private var vignetteSection: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text("Vignette")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(ToolbarTheme.active)
 
                 Spacer()
 
-                Toggle("", isOn: $store.phosphorMaskSettings.isEnabled)
+                Toggle("", isOn: Binding(
+                    get: { store.settings.postEffects.vignette.isEnabled },
+                    set: { store.setVignetteEnabled($0) }
+                ))
                     .labelsHidden()
                     .tint(ToolbarTheme.accent)
             }
 
-            // Expandable sliders
-            if store.phosphorMaskSettings.isEnabled {
-                VStack(spacing: 16) {
-                    EditorSlider(
-                        label: "Mask Intensity",
-                        value: Binding(
-                            get: { Double(store.phosphorMaskSettings.intensity) },
-                            set: { store.phosphorMaskSettings.intensity = Float($0) }
-                        ),
-                        range: 0.0...1.0,
-                        step: 0.01
-                    )
-
-                    EditorSlider(
-                        label: "Stripe Frequency",
-                        value: Binding(
-                            get: { Double(store.phosphorMaskSettings.frequency) },
-                            set: { store.phosphorMaskSettings.frequency = Float($0) }
-                        ),
-                        range: 0.5...3.0,
-                        step: 0.1
-                    )
-                }
+            if store.settings.postEffects.vignette.isEnabled {
+                EditorSlider(
+                    label: "Intensity",
+                    value: Binding(
+                        get: { Double(store.settings.postEffects.vignette.intensity) },
+                        set: { store.setVignetteIntensity(Float($0)) }
+                    ),
+                    range: 0.0...1.0,
+                    step: 0.05
+                )
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .padding(.vertical, 4)
-        .animation(.easeInOut(duration: 0.2), value: store.phosphorMaskSettings.isEnabled)
+        .animation(.easeInOut(duration: 0.2), value: store.settings.postEffects.vignette.isEnabled)
     }
-}
 
-// MARK: - CRT Panel
+    // MARK: - Grain Section (v5.0.0)
 
-extension EditorToolbar {
-    
-    private var crtPanel: some View {
-        VStack(spacing: 20) {
-            // Amount Slider
-            EditorSlider(
-                label: "Amount",
-                value: Binding(
-                    get: { Double(store.settings.scanIntensity * 100.0) },
-                    set: { store.setCRTAmount(Float($0)) }
-                ),
-                range: 0...100,
-                step: 1
-            )
-
-            // Shader Type Picker
+    private var grainSection: some View {
+        VStack(spacing: 12) {
             HStack {
-                Text("Shader")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(ToolbarTheme.secondaryText)
+                Text("Film Grain")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(ToolbarTheme.active)
 
                 Spacer()
 
-                Menu {
-                    ForEach(CRTShaderType.allCases, id: \.self) { shader in
-                        Button {
-                            store.setCRTShaderType(shader)
-                        } label: {
-                            HStack {
-                                Text(shader.label)
-                                if ({
-                                    let currentShader = store.settings.shader == .megaBezel ? CRTShaderType.megaBezel : CRTShaderType.royale
-                                    return currentShader == shader
-                                })() {
-                                    Image(systemName: "checkmark")
-                                }
-                            }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text({
-                            let currentShader = store.settings.shader == .megaBezel ? CRTShaderType.megaBezel : CRTShaderType.royale
-                            return currentShader.label
-                        }())
-                            .font(.system(size: 12, weight: .medium, design: .monospaced))
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.system(size: 10))
-                    }
-                    .foregroundColor(ToolbarTheme.active)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(ToolbarTheme.segmentBackground)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+                Toggle("", isOn: Binding(
+                    get: { store.settings.postEffects.grain.isEnabled },
+                    set: { store.setGrainEnabled($0) }
+                ))
+                    .labelsHidden()
+                    .tint(ToolbarTheme.accent)
             }
-            
-            Spacer()
+
+            if store.settings.postEffects.grain.isEnabled {
+                EditorSlider(
+                    label: "Amount",
+                    value: Binding(
+                        get: { Double(store.settings.postEffects.grain.amount) },
+                        set: { store.setGrainAmount(Float($0)) }
+                    ),
+                    range: 0.0...1.0,
+                    step: 0.05
+                )
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 20)
+        .padding(.vertical, 4)
+        .animation(.easeInOut(duration: 0.2), value: store.settings.postEffects.grain.isEnabled)
     }
+
+    // Scanlines controls are handled in the Scanlines tab
+}
+
+// MARK: - Scanlines Panel
+
+extension EditorToolbar {
+
+    private var scanlinesPanel: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 16) {
+                HStack {
+                    Text("Scanlines")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(ToolbarTheme.active)
+
+                    Spacer()
+
+                    Toggle("", isOn: Binding(
+                        get: { store.settings.postEffects.scanlines.isEnabled },
+                        set: { store.setScanlinesEnabled($0) }
+                    ))
+                    .labelsHidden()
+                    .tint(ToolbarTheme.accent)
+                }
+
+                // v4.9.3: Scanline Size - line thickness
+                EditorSlider(
+                    label: "Line Size",
+                    value: Binding(
+                        get: { Double(store.settings.postEffects.scanlines.lineSize) },
+                        set: { store.setScanlineLineSize(Float($0)) }
+                    ),
+                    range: 0.3...3.0,
+                    step: 0.1
+                )
+
+                EditorSlider(
+                    label: "Line Darkness",
+                    value: Binding(
+                        get: { Double(store.settings.postEffects.scanlines.darkness) },
+                        set: { store.setScanlineDarkness(Float($0)) }
+                    ),
+                    range: 0.0...1.0,
+                    step: 0.01
+                )
+            }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+        }
+    }
+
 }
 
 // MARK: - Luma Breathing Panel
@@ -705,17 +1195,13 @@ extension EditorToolbar {
 
     private var lumaPanel: some View {
         VStack(spacing: 16) {
+            // v5.0.2: Fixed header layout to prevent overflow
             // Header with Enable Toggle
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Luma Breathing")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(ToolbarTheme.active)
-
-                    Text("Pulsing glow on bright areas")
-                        .font(.system(size: 11))
-                        .foregroundColor(ToolbarTheme.secondaryText)
-                }
+            HStack(alignment: .center, spacing: 12) {
+                Text("Luma Breathing")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(ToolbarTheme.active)
+                    .lineLimit(1)
 
                 Spacer()
 
@@ -725,9 +1211,17 @@ extension EditorToolbar {
                 ))
                 .labelsHidden()
                 .tint(ToolbarTheme.accent)
+                .fixedSize()
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
+
+            // Description text (moved below header)
+            Text("Pulsing glow on bright areas")
+                .font(.system(size: 11))
+                .foregroundColor(ToolbarTheme.secondaryText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
 
             // Settings (only shown when enabled)
             if store.lumaSettings.isEnabled {
@@ -755,6 +1249,7 @@ extension EditorToolbar {
                         unit: "x"
                     )
 
+                    // v5.0.2: Lower threshold range to catch near-white colors
                     // Threshold slider
                     EditorSlider(
                         label: "Threshold",
@@ -762,12 +1257,12 @@ extension EditorToolbar {
                             get: { Double(store.lumaSettings.threshold) },
                             set: { store.setLumaThreshold(Float($0)) }
                         ),
-                        range: 0...1,
+                        range: 0.3...0.95,
                         step: 0.01
                     )
 
                     // Info text
-                    Text("Higher threshold = only brightest areas glow")
+                    Text("Lower threshold = more colors glow")
                         .font(.system(size: 10))
                         .foregroundColor(ToolbarTheme.secondaryText.opacity(0.7))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -813,32 +1308,39 @@ struct EditorSlider: View {
     private var formattedValue: String {
         if step >= 1 {
             return "\(Int(value))\(unit)"
-        } else {
+        }
+        if step >= 0.05 {
             return String(format: "%.1f\(unit)", value)
         }
+        if step >= 0.01 {
+            return String(format: "%.2f\(unit)", value)
+        }
+        return String(format: "%.3f\(unit)", value)
     }
 }
 
-// MARK: - Glitch Slider Component (Vertical)
+// MARK: - Glitch Slider Component (Vertical) - DEPRECATED
+// v5.0.2: GlitchSlider replaced with EditorSlider for horizontal layout
+// Keeping for VHS settings compatibility
 
 struct GlitchSlider: View {
     let label: String
     @Binding var value: Double
     let range: ClosedRange<Double>
-    
+
     var body: some View {
         VStack(spacing: 6) {
             // Value
             Text("\(Int(value))")
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundColor(ToolbarTheme.active)
-            
+
             // Vertical Slider (using rotated horizontal)
             Slider(value: $value, in: range, step: 1)
                 .tint(ToolbarTheme.accent)
                 .rotationEffect(.degrees(-90))
                 .frame(width: 80, height: 20)
-            
+
             // Label
             Text(label.uppercased())
                 .font(.system(size: 9, weight: .semibold))

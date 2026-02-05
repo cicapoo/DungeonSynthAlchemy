@@ -1,3 +1,4 @@
+import AVFoundation
 import Observation
 import Photos
 import SwiftUI
@@ -8,6 +9,7 @@ public enum PhotoLibraryError: LocalizedError {
   case accessRestricted
   case imageLoadingFailed(String)
   case imageProcessingFailed(String)
+  case videoLoadingFailed(String)
   case assetNotFound(String)
   case networkError(String)
 
@@ -21,6 +23,8 @@ public enum PhotoLibraryError: LocalizedError {
       return "Failed to load image: \(details)"
     case .imageProcessingFailed(let details):
       return "Failed to process image: \(details)"
+    case .videoLoadingFailed(let details):
+      return "Failed to load video: \(details)"
     case .assetNotFound(let assetId):
       return "Photo not found: \(assetId)"
     case .networkError(let details):
@@ -38,6 +42,9 @@ public final class PhotoLibraryModel {
   public var isLoadingMore = false
   public var lastError: PhotoLibraryError?
   public var errorMessage: String?
+  public var isMediaLoading = false
+  public var mediaLoadingProgress: Double = 0
+  public var mediaLoadingMessage: String?
 
   private let imageManager = PHCachingImageManager()
   private var allAssets: PHFetchResult<PHAsset>?
@@ -150,6 +157,17 @@ public final class PhotoLibraryModel {
     options.isNetworkAccessAllowed = true
     options.version = .current  // Use .current instead of .original for better compatibility
     options.isSynchronous = false
+    options.progressHandler = { [weak self] progress, _, _, _ in
+      Task { @MainActor in
+        self?.isMediaLoading = true
+        self?.mediaLoadingProgress = progress
+        self?.mediaLoadingMessage = "Downloading photo..."
+      }
+    }
+
+    isMediaLoading = true
+    mediaLoadingProgress = 0
+    mediaLoadingMessage = "Loading photo..."
 
     // Request image data directly for better error handling and control
     imageManager.requestImageDataAndOrientation(
@@ -173,6 +191,9 @@ public final class PhotoLibraryModel {
       // Handle various error conditions
       if cancelled {
         print("[PhotoLibrary] Image request cancelled for asset \(asset.localIdentifier)")
+        Task { @MainActor in
+          self.isMediaLoading = false
+        }
         return
       }
 
@@ -182,6 +203,7 @@ public final class PhotoLibraryModel {
         Task { @MainActor in
           self.lastError = photoError
           self.errorMessage = photoError.localizedDescription
+          self.isMediaLoading = false
           completion(nil, nil, nil)
         }
         return
@@ -194,6 +216,7 @@ public final class PhotoLibraryModel {
         Task { @MainActor in
           self.lastError = photoError
           self.errorMessage = photoError.localizedDescription
+          self.isMediaLoading = false
           completion(nil, nil, nil)
         }
         return
@@ -207,6 +230,7 @@ public final class PhotoLibraryModel {
             let photoError = PhotoLibraryError.imageLoadingFailed("No image data received")
             self.lastError = photoError
             self.errorMessage = photoError.localizedDescription
+            self.isMediaLoading = false
             completion(nil, nil, nil)
           }
         }
@@ -261,7 +285,123 @@ public final class PhotoLibraryModel {
       let depthData = PhotoLibraryModel.extractDepthData(from: imageData)
 
       Task { @MainActor in
+        self.isMediaLoading = false
+        self.mediaLoadingProgress = 1.0
         completion(image, imageData, depthData)
+      }
+    }
+  }
+
+  public func requestVideoAsset(
+    for asset: PHAsset,
+    completion: @escaping @MainActor (AVAsset?, UIImage?) -> Void
+  ) {
+    let options = PHVideoRequestOptions()
+    options.deliveryMode = .fastFormat
+    options.isNetworkAccessAllowed = true
+    options.version = .current
+    options.progressHandler = { [weak self] progress, _, _, _ in
+      Task { @MainActor in
+        self?.isMediaLoading = true
+        self?.mediaLoadingProgress = progress
+        self?.mediaLoadingMessage = "Downloading video..."
+      }
+    }
+
+    isMediaLoading = true
+    mediaLoadingProgress = 0
+    mediaLoadingMessage = "Loading video..."
+
+    imageManager.requestAVAsset(forVideo: asset, options: options) { [weak self] avAsset, _, info in
+      guard let self else { return }
+
+      let cancelled = info?[PHImageCancelledKey] as? Bool ?? false
+      let error = info?[PHImageErrorKey] as? Error
+      let isInCloud = info?[PHImageResultIsInCloudKey] as? Bool ?? false
+
+      if cancelled {
+        print("[PhotoLibrary] Video request cancelled for asset \(asset.localIdentifier)")
+        Task { @MainActor in
+          self.isMediaLoading = false
+        }
+        return
+      }
+
+      if let error = error {
+        let videoError = PhotoLibraryError.videoLoadingFailed(error.localizedDescription)
+        print("[PhotoLibrary] Error loading video: \(error.localizedDescription)")
+        Task { @MainActor in
+          self.lastError = videoError
+          self.errorMessage = videoError.localizedDescription
+          self.isMediaLoading = false
+          completion(nil, nil)
+        }
+        return
+      }
+
+      if isInCloud && avAsset == nil {
+        let videoError = PhotoLibraryError.networkError("Video is stored in iCloud and needs to be downloaded")
+        print("[PhotoLibrary] Video in iCloud, needs download: \(asset.localIdentifier)")
+        Task { @MainActor in
+          self.lastError = videoError
+          self.errorMessage = videoError.localizedDescription
+          self.isMediaLoading = false
+          completion(nil, nil)
+        }
+        return
+      }
+
+      guard let avAsset else {
+        let videoError = PhotoLibraryError.videoLoadingFailed("No AVAsset received")
+        Task { @MainActor in
+          self.lastError = videoError
+          self.errorMessage = videoError.localizedDescription
+          self.isMediaLoading = false
+          completion(nil, nil)
+        }
+        return
+      }
+
+      Task { @MainActor in
+        self.lastError = nil
+        self.errorMessage = nil
+      }
+
+      // Generate a poster image for the editor preview (fast, single callback)
+      let posterOptions = PHImageRequestOptions()
+      posterOptions.deliveryMode = .fastFormat
+      posterOptions.resizeMode = .fast
+      posterOptions.isNetworkAccessAllowed = true
+      posterOptions.isSynchronous = false
+
+      let longestSide = max(asset.pixelWidth, asset.pixelHeight)
+      let targetSide = CGFloat(min(512, max(256, longestSide / 4)))
+      let targetSize = CGSize(width: targetSide, height: targetSide)
+      var didComplete = false
+      self.imageManager.requestImage(
+        for: asset,
+        targetSize: targetSize,
+        contentMode: .aspectFill,
+        options: posterOptions
+      ) { image, info in
+        let isDegraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
+        if didComplete { return }
+        if let image {
+          didComplete = true
+          Task { @MainActor in
+            self.isMediaLoading = false
+            self.mediaLoadingProgress = 1.0
+            completion(avAsset, image)
+          }
+          return
+        }
+        if !isDegraded {
+          didComplete = true
+          Task { @MainActor in
+            self.isMediaLoading = false
+            completion(avAsset, nil)
+          }
+        }
       }
     }
   }
@@ -281,7 +421,12 @@ public final class PhotoLibraryModel {
     do {
       let options = PHFetchOptions()
       options.sortDescriptors = [NSSortDescriptor(key: "creationDate", ascending: false)]
-      let result = PHAsset.fetchAssets(with: .image, options: options)
+      options.predicate = NSPredicate(
+        format: "mediaType == %d || mediaType == %d",
+        PHAssetMediaType.image.rawValue,
+        PHAssetMediaType.video.rawValue
+      )
+      let result = PHAsset.fetchAssets(with: options)
       print("[PhotoLibrary] Found \(result.count) total assets")
       allAssets = result
       loadedCount = 0

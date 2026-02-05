@@ -126,11 +126,6 @@ public extension GlobalEffectClock {
         timeFloat * speed
     }
     
-    /// Calculate CRT scanline phase
-    func crtScanlinePhase(speed: Float) -> Float {
-        sawtooth(frequency: speed * 60.0) // 60 lines per second at speed 1.0
-    }
-    
     /// Calculate glitch trigger probability
     func glitchTrigger(frequency: Float, probability: Float) -> Bool {
         let phase = pulse(frequency: frequency, duty: probability)

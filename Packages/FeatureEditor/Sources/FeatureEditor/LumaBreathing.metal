@@ -44,17 +44,18 @@ inline half3 lumaPulseCore(half3 rgb, half amount, half threshold) {
 }
 
 // MARK: - SwiftUI Stitchable Shader (Preview)
-// Used via: Image(...).colorEffect(ShaderLibrary.lumaPulse(.float(intensity), .float(threshold), .float(time)))
+// Used via: Image(...).colorEffect(ShaderLibrary.lumaPulse(.float(intensity), .float(speed), .float(threshold), .float(time)))
 
 /// Animated luma pulse effect
 /// @param position Pixel position (unused, required by colorEffect)
 /// @param color Input pixel color
-/// @param intensity Effect strength (0.0-1.0)
+/// @param intensity Effect strength (0.0-2.0)
+/// @param speed Animation speed multiplier (0.1-3.0)
 /// @param threshold Brightness cutoff (0.0-1.0, higher = only brightest areas)
 /// @param time Animation time (for breathing animation)
-[[ stitchable ]] half4 lumaPulse(float2 position, half4 color, float intensity, float threshold, float time) {
-    // Calculate breathing amount (oscillates 0.0 to 1.0)
-    float breathAmount = sin(time * 2.0) * 0.5 + 0.5;
+[[ stitchable ]] half4 lumaPulse(float2 position, half4 color, float intensity, float speed, float threshold, float time) {
+    // Calculate breathing amount using speed parameter (oscillates 0.0 to 1.0)
+    float breathAmount = sin(time * speed) * 0.5 + 0.5;
     float amount = intensity * breathAmount;
 
     half3 boosted = lumaPulseCore(color.rgb, half(amount), half(threshold));
@@ -69,23 +70,6 @@ inline half3 lumaPulseCore(half3 rgb, half amount, half threshold) {
     half4 green = layer.sample(position);
     half4 blue = layer.sample(position + offset);
     return half4(red.r, green.g, blue.b, green.a);
-}
-
-// MARK: - CRT Scanlines Effect
-// Used via: .colorEffect(ShaderLibrary.crtScanlines(.float(intensity), .float(lineWidth), .float(time)))
-
-[[ stitchable ]] half4 crtScanlines(float2 position, half4 color, float intensity, float lineWidth, float time) {
-    // Animated scanline position
-    float scanY = position.y + time * 50.0;
-    
-    // Create scanline pattern
-    float line = fmod(scanY, lineWidth * 2.0);
-    float scanline = step(lineWidth, line);
-    
-    // Darken every other line
-    half darken = half(mix(1.0 - intensity * 0.5, 1.0, scanline));
-    
-    return half4(color.rgb * darken, color.a);
 }
 
 // MARK: - VHS Noise Effect  
@@ -113,21 +97,6 @@ inline float vhsHash(float2 p, float seed) {
     half3 noisy = color.rgb + half(combinedNoise - intensity * 0.075);
     
     return half4(clamp(noisy, half3(0.0), half3(1.0)), color.a);
-}
-
-// MARK: - CRT Curvature (Barrel Distortion)
-// Used via: .distortionEffect(ShaderLibrary.crtCurvature(.float(amount), .float2(size)), maxSampleOffset: ...)
-
-[[ stitchable ]] float2 crtCurvature(float2 position, float amount, float2 size) {
-    // Normalize to -1..1
-    float2 uv = (position / size) * 2.0 - 1.0;
-    
-    // Apply barrel distortion
-    float r2 = dot(uv, uv);
-    uv *= (1.0 + amount * r2 * 0.5);
-    
-    // Convert back to pixel coordinates
-    return (uv * 0.5 + 0.5) * size;
 }
 
 // MARK: - Vignette Effect
@@ -181,95 +150,6 @@ inline float vhsHash(float2 p, float seed) {
     return float2(position.x + shift, position.y);
 }
 
-// MARK: - ═══════════════════════════════════════════════════════════════════
-// MARK: - CRT LITE: Unified CRT Simulation (Single Pass)
-// MARK: - ═══════════════════════════════════════════════════════════════════
-//
-// Combines ALL CRT effects in ONE shader pass for maximum performance:
-// - Barrel distortion (curved screen)
-// - Chromatic aberration (RGB bleed)
-// - Animated scanlines (rolling shutter)
-// - Corner vignette
-//
-// Usage: .layerEffect(ShaderLibrary.crtSimulation(.boundingRect, .float(time)), maxSampleOffset: CGSize(width: 10, height: 10))
-
-// Helper: Barrel distortion warp
-float2 crtWarpUV(float2 uv, float curvature) {
-    // Shift center to (0,0)
-    float2 dc = uv - 0.5;
-    // Distance from center
-    float d = length(dc);
-    // Barrel warp: stronger at edges
-    float2 warped = dc * (1.0 + curvature * (d * d));
-    // Shift back
-    return warped + 0.5;
-}
-
-// Helper: Corner vignette
-float crtVignette(float2 uv, float intensity) {
-    float2 d = uv - 0.5;
-    return 1.0 - dot(d, d) * intensity;
-}
-
-/// Unified CRT simulation - ALL effects in one pass
-/// @param position Pixel position
-/// @param layer Source layer for sampling
-/// @param bounds View bounds (width, height in .zw)
-/// @param time Animation time (for rolling scanlines)
-/// @param curvature Barrel distortion amount (0.0-0.2 typical)
-/// @param scanlineIntensity Scanline darkness (0.0-1.0)
-/// @param rgbBleed Chromatic aberration amount (0.0-0.01 typical)
-/// @param vignetteIntensity Corner darkening (0.0-2.0)
-[[ stitchable ]] half4 crtSimulation(
-    float2 position,
-    SwiftUI::Layer layer,
-    float4 bounds,
-    float time,
-    float curvature,
-    float scanlineIntensity,
-    float rgbBleed,
-    float vignetteIntensity
-) {
-    // 1. Normalize coordinates (0.0 ... 1.0)
-    float2 uv = position / float2(bounds.z, bounds.w);
-    
-    // 2. Apply barrel distortion (curved screen)
-    float2 warpedUV = crtWarpUV(uv, curvature);
-    
-    // Out of bounds = black (simulates CRT bezel)
-    if (warpedUV.x < 0.0 || warpedUV.x > 1.0 || warpedUV.y < 0.0 || warpedUV.y > 1.0) {
-        return half4(0.0h, 0.0h, 0.0h, 1.0h);
-    }
-    
-    // 3. Chromatic aberration (RGB channel shift)
-    float2 distFromCenter = warpedUV - 0.5;
-    float2 offset = distFromCenter * rgbBleed;
-    
-    // Convert UV back to pixel coordinates for layer.sample
-    float2 pixelR = (warpedUV - offset) * float2(bounds.z, bounds.w);
-    float2 pixelG = warpedUV * float2(bounds.z, bounds.w);
-    float2 pixelB = (warpedUV + offset) * float2(bounds.z, bounds.w);
-    
-    half4 colorR = layer.sample(pixelR);
-    half4 colorG = layer.sample(pixelG);
-    half4 colorB = layer.sample(pixelB);
-    
-    half4 finalColor = half4(colorR.r, colorG.g, colorB.b, colorG.a);
-    
-    // 4. Animated scanlines (rolling shutter effect)
-    // 800.0 = line density, time * 10.0 = scroll speed
-    float scanline = sin((warpedUV.y * 800.0) - (time * 10.0));
-    // Map [-1, 1] to [0.9, 1.0] for subtle darkening
-    scanline = (1.0 - scanlineIntensity * 0.1) + scanlineIntensity * 0.1 * scanline;
-    
-    finalColor.rgb *= half(scanline);
-    
-    // 5. Corner vignette
-    half vig = half(crtVignette(warpedUV, vignetteIntensity));
-    finalColor.rgb *= vig;
-    
-    return finalColor;
-}
 
 // NOTE: Compute kernel version (lumaBreathingKernel_v4) is in ImageProcessing/Shaders.metal
 // It uses the same algorithm as lumaPulseCore for consistency.

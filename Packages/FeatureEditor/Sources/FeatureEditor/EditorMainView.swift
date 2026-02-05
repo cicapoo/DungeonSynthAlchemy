@@ -8,6 +8,7 @@
 //
 // Created: January 15, 2026
 
+import AVKit
 import SwiftUI
 import UIKit
 
@@ -39,10 +40,9 @@ public struct EditorMainView: View {
     var onDismiss: (() -> Void)?
     
     // Gesture state
-    @State private var scale: CGFloat = 1.0
     @State private var lastScale: CGFloat = 1.0
-    @State private var offset: CGSize = .zero
     @State private var lastOffset: CGSize = .zero
+    @State private var isDragging: Bool = false
     
     // Constants
     private let minScale: CGFloat = 0.5
@@ -54,11 +54,14 @@ public struct EditorMainView: View {
     }
     
     public var body: some View {
-        ZStack {
-            // Dark background for the editor canvas
-            EditorTheme.background.ignoresSafeArea()
+        GeometryReader { geometry in
+            let safeAreaInsets = geometry.safeAreaInsets
             
-            VStack(spacing: 0) {
+            ZStack {
+                // Dark background for the editor canvas
+                EditorTheme.background.ignoresSafeArea()
+                
+                VStack(spacing: 0) {
                 // Top Bar
                 topBar
 
@@ -71,10 +74,20 @@ public struct EditorMainView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             
-            // Processing Overlay
-            if store.isProcessing {
-                processingOverlay
+                // Processing Overlay
+                if store.isProcessing {
+                    processingOverlay
+                }
             }
+            .padding(EdgeInsets(
+                top: safeAreaInsets.top,
+                leading: safeAreaInsets.leading,
+                bottom: max(safeAreaInsets.bottom, 8),
+                trailing: safeAreaInsets.trailing
+            ))
+        }
+        .onAppear {
+            lastOffset = store.canvasOffset
         }
         .alert(item: Binding(
             get: { store.alertMessage != nil ? AlertItem(message: store.alertMessage!) : nil },
@@ -102,6 +115,7 @@ public struct EditorMainView: View {
                         .frame(width: 32, height: 32)
                 }
                 .accessibilityLabel("Back")
+                .accessibilityHint("Returns to gallery view")
 
                 Button {
                     store.resetAllSettings()
@@ -111,7 +125,8 @@ public struct EditorMainView: View {
                         .foregroundColor(EditorTheme.primaryText)
                         .frame(width: 32, height: 32)
                 }
-                .accessibilityLabel("Undo")
+                .accessibilityLabel("Reset")
+                .accessibilityHint("Resets all editing settings to default")
             }
             
             Spacer()
@@ -128,8 +143,10 @@ public struct EditorMainView: View {
 
                 Button {
                     store.saveImage()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        onDismiss?()
+                    if !store.isVideo {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            onDismiss?()
+                        }
                     }
                 } label: {
                     Image(systemName: "square.and.arrow.up")
@@ -137,7 +154,8 @@ public struct EditorMainView: View {
                         .foregroundColor(EditorTheme.primaryText)
                         .frame(width: 32, height: 32)
                 }
-                .accessibilityLabel("Share")
+                .accessibilityLabel("Save and Share")
+                .accessibilityHint("Saves the edited image and opens share menu")
             }
         }
         .padding(.horizontal, 16)
@@ -160,7 +178,10 @@ public struct EditorMainView: View {
                 EditorTheme.background
 
                 // Image or Placeholder
-                if let image = store.processedImage ?? store.sourceImagePreview {
+                if store.isVideo {
+                    videoPreviewView(geometry: geometry)
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                } else if let image = store.processedImage ?? store.sourceImagePreview {
                     previewImageView(
                         image: image,
                         geometry: geometry
@@ -170,6 +191,31 @@ public struct EditorMainView: View {
                     placeholderView
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func videoPreviewView(geometry: GeometryProxy) -> some View {
+        if let processed = store.processedImage {
+            previewImageView(
+                image: processed,
+                geometry: geometry
+            )
+        } else if let player = store.videoPlayer {
+            VideoPlayer(player: player)
+                .aspectRatio(contentMode: .fit)
+                .onAppear {
+                    player.play()
+                }
+                .onDisappear {
+                    player.pause()
+                }
+        } else if let preview = store.sourceVideoPreviewImage {
+            Image(uiImage: preview)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+        } else {
+            placeholderView
         }
     }
 
@@ -197,7 +243,8 @@ public struct EditorMainView: View {
         geometry: GeometryProxy,
         clock: GlobalEffectClock
     ) -> some View {
-        Image(uiImage: image)
+        let useShaderPass = store.settings.requiresShaderPass
+        return Image(uiImage: image)
             .resizable()
             .aspectRatio(contentMode: .fit)
             .lumaBreathing(
@@ -207,35 +254,26 @@ public struct EditorMainView: View {
                 threshold: store.lumaThreshold,
                 isEnabled: store.lumaEnabled
             )
-            .crtScanlines(
-                clock: clock,
-                intensity: store.settings.postEffects.scanlines.intensity,
-                isEnabled: store.settings.postEffects.scanlines.isEnabled ||
-                    store.settings.postEffects.crt.isEnabled
-            )
-            .crtCurvature(
-                amount: store.settings.postEffects.crt.intensity,
-                size: geometry.size,
-                isEnabled: store.settings.postEffects.crt.isEnabled
-            )
+            // GPU post-effects are handled by ImageProcessor
             .filmGrain(
                 clock: clock,
                 amount: store.settings.postEffects.grain.amount,
-                isEnabled: store.settings.postEffects.grain.isEnabled
+                isEnabled: store.settings.postEffects.grain.isEnabled && !useShaderPass
             )
             .vignetteEffect(
                 intensity: store.settings.postEffects.vignette.intensity,
                 size: geometry.size,
-                isEnabled: store.settings.postEffects.vignette.isEnabled
+                isEnabled: store.settings.postEffects.vignette.isEnabled && !useShaderPass
             )
-            .scaleEffect(scale)
-            .offset(offset)
+            .scaleEffect(store.canvasScale)
+            .offset(store.canvasOffset)
             .gesture(magnificationGesture)
             .gesture(dragGesture)
             .onTapGesture(count: 2) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                    scale = 1.0
-                    offset = .zero
+                    store.canvasScale = 1.0
+                    store.canvasOffset = .zero
+                    lastOffset = .zero
                 }
             }
     }
@@ -262,12 +300,19 @@ public struct EditorMainView: View {
                 .ignoresSafeArea()
             
             VStack(spacing: 16) {
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .tint(EditorTheme.primaryText)
-                    .scaleEffect(1.2)
+                if let progress = store.processingProgress {
+                    ProgressView(value: progress)
+                        .progressViewStyle(.linear)
+                        .tint(EditorTheme.primaryText)
+                        .frame(width: 220)
+                } else {
+                    ProgressView()
+                        .progressViewStyle(.circular)
+                        .tint(EditorTheme.primaryText)
+                        .scaleEffect(1.2)
+                }
                 
-                Text("Processing...")
+                Text(store.processingMessage)
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(EditorTheme.primaryText)
             }
@@ -284,7 +329,7 @@ public struct EditorMainView: View {
             .onChanged { value in
                 let delta = value / lastScale
                 lastScale = value
-                scale = min(maxScale, max(minScale, scale * delta))
+                store.canvasScale = min(maxScale, max(minScale, store.canvasScale * delta))
             }
             .onEnded { _ in
                 lastScale = 1.0
@@ -294,13 +339,18 @@ public struct EditorMainView: View {
     private var dragGesture: some Gesture {
         DragGesture()
             .onChanged { value in
-                offset = CGSize(
+                if !isDragging {
+                    lastOffset = store.canvasOffset
+                    isDragging = true
+                }
+                store.canvasOffset = CGSize(
                     width: lastOffset.width + value.translation.width,
                     height: lastOffset.height + value.translation.height
                 )
             }
             .onEnded { _ in
-                lastOffset = offset
+                lastOffset = store.canvasOffset
+                isDragging = false
             }
     }
 }

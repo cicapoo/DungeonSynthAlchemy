@@ -55,6 +55,9 @@ public final class DepthManager {
               let commandQueue = commandQueue else {
             return nil
         }
+        guard width > 0, height > 0 else {
+            return nil
+        }
         
         // Create depth texture from data
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(
@@ -73,9 +76,21 @@ public final class DepthManager {
         // Copy depth data to texture
         let region = MTLRegionMake2D(0, 0, width, height)
         let bytesPerRow = width * MemoryLayout<Float16>.size
-        
+        let expectedSize = bytesPerRow * height
+        guard depthData.count >= expectedSize else {
+            print("[DepthManager] Depth data size mismatch: \(depthData.count) < \(expectedSize)")
+            return nil
+        }
+
+        var didCopy = false
         depthData.withUnsafeBytes { ptr in
-            inputTexture.replace(region: region, mipmapLevel: 0, withBytes: ptr.baseAddress!, bytesPerRow: bytesPerRow)
+            guard let baseAddress = ptr.baseAddress else { return }
+            inputTexture.replace(region: region, mipmapLevel: 0, withBytes: baseAddress, bytesPerRow: bytesPerRow)
+            didCopy = true
+        }
+        guard didCopy else {
+            print("[DepthManager] Depth data base address unavailable")
+            return nil
         }
         
         // Normalize depth
@@ -133,4 +148,3 @@ private struct DepthNormalizeParams {
     var padding2: UInt32 = 0
     var padding3: UInt32 = 0
 }
-

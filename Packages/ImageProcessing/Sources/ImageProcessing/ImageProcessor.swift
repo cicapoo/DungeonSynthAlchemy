@@ -5,29 +5,43 @@ import CoreImage
 
 @MainActor
 public final class ImageProcessor {
+    public enum ProcessingError: Error {
+        case metalUnavailable
+        case unsupportedDevice
+        case invalidImage
+    }
+
     private let device: MTLDevice
     private let commandQueue: MTLCommandQueue
     private let metalDitherer: MetalDitherer?
     private let imageGenerator: ImageGenerator?
     private let ciContext = CIContext()
+    private let maxBaseDimension: CGFloat
 
-    public init() {
+    public init?() {
         guard let device = MTLCreateSystemDefaultDevice(),
               let queue = device.makeCommandQueue() else {
-            fatalError("Metal is not supported on this device")
+            print("[ImageProcessor] Metal is not supported on this device")
+            return nil
+        }
+        guard Self.supportsRequiredFeatures(device) else {
+            print("[ImageProcessor] Metal feature set not supported")
+            return nil
         }
         self.device = device
         self.commandQueue = queue
         self.metalDitherer = MetalDitherer(device: device)
         self.imageGenerator = try? ImageGenerator(device: device)
+        self.maxBaseDimension = Self.baseMaxDimension(for: device)
     }
 
     // MARK: - Main Processing Method
 
     public func process(image: UIImage, settings: ProcessingSettings, depthData: Data?) async throws -> UIImage {
         guard let metalDitherer = metalDitherer else {
-            throw NSError(domain: "ImageProcessor", code: -1, userInfo: [NSLocalizedDescriptionKey: "Metal not available"])
+            throw ProcessingError.metalUnavailable
         }
+        try Task.checkCancellation()
 
         var sourceImage = image
         if settings.generativeSettings.source != .none,
@@ -47,177 +61,264 @@ public final class ImageProcessor {
                 sourceImage = generated
             }
         }
+        try Task.checkCancellation()
 
-        // Convert UIImage to MTLTexture
-        guard let cgImage = sourceImage.cgImage,
-              let texture = try? metalDitherer.texture(from: cgImage) else {
-            throw NSError(domain: "ImageProcessor", code: -2, userInfo: [NSLocalizedDescriptionKey: "Failed to create texture from image"])
-        }
+        let preparedImage = try prepareImage(sourceImage)
+        let effectiveSettings = adjustSettingsForThermals(settings)
 
-        var processedTexture = texture
-        let originalSize = CGSize(width: processedTexture.width, height: processedTexture.height)
-        var didDownscale = false
+        return try autoreleasepool {
+            try Task.checkCancellation()
+            // Convert UIImage to MTLTexture
+            guard let cgImage = preparedImage.cgImage,
+                  let texture = try? metalDitherer.texture(from: cgImage) else {
+                throw ProcessingError.invalidImage
+            }
 
-        // Process depth data if available and parallax is enabled
-        var depthTexture: MTLTexture? = nil
-        if let depthData = depthData, settings.parallaxEnabled {
-            // Note: DepthManager.shared.extractDepth would go here if it existed
-            // For now, we'll skip depth processing as the method doesn't exist
-            print("[ImageProcessor] Depth data provided but depth processing not implemented")
-        }
+            var processedTexture = texture
+            let originalSize = CGSize(width: processedTexture.width, height: processedTexture.height)
+            var didDownscale = false
 
-        if let preprocessed = metalDitherer.applyPreprocess(
-            to: processedTexture,
-            settings: settings,
-            depthTexture: depthTexture
-        ) {
-            processedTexture = preprocessed
-        }
+            // Process depth data if available and parallax is enabled
+            var depthTexture: MTLTexture? = nil
+            if let depthData = depthData, settings.parallaxEnabled {
+                // Note: DepthManager.shared.extractDepth would go here if it existed
+                // For now, we'll skip depth processing as the method doesn't exist
+                print("[ImageProcessor] Depth data provided but depth processing not implemented")
+            }
 
-        if settings.pixelSize > 1,
-           settings.mainEffect == .dither {
-            let scale = max(1, settings.pixelSize)
-            let targetWidth = max(1, processedTexture.width / scale)
-            let targetHeight = max(1, processedTexture.height / scale)
-            if let downscaled = metalDitherer.downscale(
-                texture: processedTexture,
-                to: CGSize(width: targetWidth, height: targetHeight)
+            if let preprocessed = metalDitherer.applyPreprocess(
+                to: processedTexture,
+                settings: settings,
+                depthTexture: depthTexture
             ) {
-                processedTexture = downscaled
-                didDownscale = true
+                processedTexture = preprocessed
+            }
+            try Task.checkCancellation()
+
+            if effectiveSettings.pixelSize > 1,
+               effectiveSettings.mainEffect == .dither {
+                let scale = max(1, effectiveSettings.pixelSize)
+                let targetWidth = max(1, processedTexture.width / scale)
+                let targetHeight = max(1, processedTexture.height / scale)
+                if let downscaled = metalDitherer.downscale(
+                    texture: processedTexture,
+                    to: CGSize(width: targetWidth, height: targetHeight)
+                ) {
+                    processedTexture = downscaled
+                    didDownscale = true
+                }
+            }
+            try Task.checkCancellation()
+
+            // Apply main effect
+            // v4.8.0: Unified dithering path via DitherEffect.swift
+            switch effectiveSettings.mainEffect {
+            case .dither:
+                // v4.8.1: Unified Bayer ordered dithering with palette from Palette tab
+                let ditherResult = metalDitherer.applyDither(
+                    to: processedTexture,
+                    settings: effectiveSettings.ditherSettings,
+                    paletteColors: effectiveSettings.palette.colors,  // Use palette from Palette tab
+                    isPreview: effectiveSettings.exportTime == nil  // Use preview mode when not exporting
+                ) ?? processedTexture
+                processedTexture = ditherResult
+
+            case .ascii:
+                let asciiResult = metalDitherer.applyASCIIColor(
+                    to: processedTexture,
+                    settings: effectiveSettings.asciiSettings,
+                    paletteColors: effectiveSettings.palette.colors
+                ) ?? processedTexture
+                processedTexture = asciiResult
+
+            case .glitch:
+                let glitchResult = metalDitherer.applyProfessionalGlitch(
+                    to: processedTexture,
+                    glitchSettings: effectiveSettings.glitchSettings,
+                    time: effectiveSettings.exportTime ?? 0.0
+                ) ?? processedTexture
+                processedTexture = glitchResult
+
+            case .original:
+                // No additional processing for original
+                break
+            }
+            try Task.checkCancellation()
+
+            // Apply post-effects in order
+            for effectType in PostEffects.effectOrder {
+                switch effectType {
+                case .bloom where effectiveSettings.postEffects.bloom.isEnabled:
+                    if let bloomResult = metalDitherer.applyAdvancedBloom(
+                        to: processedTexture,
+                        settings: BloomSettings(
+                            isEnabled: effectiveSettings.postEffects.bloom.isEnabled,
+                            threshold: effectiveSettings.postEffects.bloom.threshold,
+                            intensity: effectiveSettings.postEffects.bloom.intensity,
+                            blurRadius: effectiveSettings.postEffects.bloom.blurRadius,
+                            blendAmount: effectiveSettings.postEffects.bloom.blendAmount
+                        )
+                    ) {
+                        processedTexture = bloomResult
+                    }
+
+                case .scanlines where effectiveSettings.postEffects.scanlines.isEnabled:
+                    if let scanlinesResult = metalDitherer.applyScanlines(
+                        to: processedTexture,
+                        settings: effectiveSettings.postEffects.scanlines
+                    ) {
+                        processedTexture = scanlinesResult
+                    }
+
+                case .lumaBreathing where effectiveSettings.postEffects.lumaBreathingEnabled:
+                    if let lumaResult = metalDitherer.applyLumaBreathing(
+                        to: processedTexture,
+                        speed: effectiveSettings.postEffects.lumaBreathingSpeed,
+                        intensity: effectiveSettings.postEffects.lumaBreathingIntensity,
+                        threshold: effectiveSettings.postEffects.lumaBreathingThreshold,
+                        time: effectiveSettings.exportTime ?? 0.0
+                    ) {
+                        processedTexture = lumaResult
+                    }
+
+                default:
+                    continue
+                }
+            }
+            try Task.checkCancellation()
+
+            if didDownscale,
+               let upscaled = metalDitherer.applyDitherNearestUpscale(
+                to: processedTexture,
+                scale: Float(effectiveSettings.pixelSize),
+                targetWidth: Int(originalSize.width),
+                targetHeight: Int(originalSize.height)
+               ) {
+                processedTexture = upscaled
+            }
+            try Task.checkCancellation()
+
+            if effectiveSettings.requiresShaderPass,
+               let shaderResult = metalDitherer.applyDungeonShaderEffects(
+                to: processedTexture,
+                settings: effectiveSettings.shaderPassSettings()
+               ) {
+                processedTexture = shaderResult
+            }
+            try Task.checkCancellation()
+
+            // Convert back to UIImage
+            guard let finalImage = metalDitherer.convertTextureToUIImage(processedTexture) else {
+                throw ProcessingError.invalidImage
+            }
+
+            if effectiveSettings.maskIntensity > 0,
+               let ciImage = CIImage(image: finalImage),
+               let filter = CIFilter(name: "CISharpenLuminance") {
+                filter.setValue(ciImage, forKey: kCIInputImageKey)
+                filter.setValue(min(2.0, max(0.0, effectiveSettings.maskIntensity * 2.0)), forKey: kCIInputSharpnessKey)
+                if let outputImage = filter.outputImage,
+                   let cgImage = ciContext.createCGImage(outputImage, from: outputImage.extent) {
+                    return UIImage(cgImage: cgImage, scale: finalImage.scale, orientation: finalImage.imageOrientation)
+                }
+            }
+
+            return finalImage
+        }
+    }
+
+    private static func supportsRequiredFeatures(_ device: MTLDevice) -> Bool {
+        #if os(iOS)
+        let supportsFamily = device.supportsFamily(.apple6) || device.supportsFamily(.apple5) || device.supportsFamily(.apple4)
+        #else
+        let supportsFamily = device.supportsFamily(.mac1) || device.supportsFamily(.mac2)
+        #endif
+        if !supportsFamily {
+            return false
+        }
+        if #available(iOS 14.0, macOS 11.0, *) {
+            if !device.supportsFunctionPointers {
+                return false
             }
         }
+        return true
+    }
 
-        // Apply main effect
-        switch settings.mainEffect {
-        case .dither:
-            let ditherResult = metalDitherer.applyProfessionalDither(
-                to: processedTexture,
-                paletteColors: settings.palette.colors,
-                ditherSettings: settings.ditherSettings
-            ) ?? processedTexture
-            processedTexture = ditherResult
-
-        case .ascii:
-            let asciiResult = metalDitherer.applyASCIIColor(
-                to: processedTexture,
-                settings: settings.asciiSettings
-            ) ?? processedTexture
-            processedTexture = asciiResult
-
-        case .glitch:
-            let glitchResult = metalDitherer.applyProfessionalGlitch(
-                to: processedTexture,
-                glitchSettings: settings.glitchSettings,
-                time: settings.exportTime ?? 0.0
-            ) ?? processedTexture
-            processedTexture = glitchResult
-
-        case .bayerDither:
-            let bayerResult = metalDitherer.applyBayerDithering(
-                to: processedTexture,
-                settings: settings.bayerDitherSettings,
-                isPreview: settings.exportTime == nil // Use preview mode when not exporting
-            ) ?? processedTexture
-            processedTexture = bayerResult
-
-        case .original, .vhs:
-            // No additional processing for original or VHS (handled in post-effects)
-            break
-        }
-
-        // Apply post-effects in order
-        for effectType in PostEffects.effectOrder {
-            switch effectType {
-            case .bloom where settings.postEffects.bloom.isEnabled:
-                if let bloomResult = metalDitherer.applyAdvancedBloom(
-                    to: processedTexture,
-                    settings: BloomSettings(
-                        isEnabled: settings.postEffects.bloom.isEnabled,
-                        threshold: settings.postEffects.bloom.threshold,
-                        intensity: settings.postEffects.bloom.intensity,
-                        blurRadius: settings.postEffects.bloom.blurRadius,
-                        blendAmount: settings.postEffects.bloom.blendAmount
-                    ),
-                    isPreview: settings.exportTime == nil
-                ) {
-                    processedTexture = bloomResult
-                }
-
-            case .phosphorMask where settings.postEffects.phosphorMask.isEnabled:
-                if let phosphorMaskResult = metalDitherer.applyPhosphorMask(
-                    to: processedTexture,
-                    settings: PhosphorMaskSettings(
-                        isEnabled: settings.postEffects.phosphorMask.isEnabled,
-                        intensity: Float(settings.postEffects.phosphorMask.intensity),
-                        frequency: Float(settings.postEffects.phosphorMask.frequency)
-                    )
-                ) {
-                    processedTexture = phosphorMaskResult
-                }
-
-            case .crt where settings.postEffects.crt.isEnabled:
-                if let crtResult = metalDitherer.applyProfessionalCRT(
-                    to: processedTexture,
-                    crtSettings: CRTEffectSettings(
-                        algorithm: settings.shader == .megaBezel ? .megaBezel : .royale,
-                        curvature: Double(settings.postEffects.crt.intensity),
-                        scanlines: Double(settings.postEffects.scanlines.intensity),
-                        vignette: 0.38, // Default vignette
-                        noise: 0.10,    // Default noise
-                        bloomEnabled: true,
-                        bloomIntensity: 0.3
-                    ),
-                    time: settings.exportTime ?? 0.0
-                ) {
-                    processedTexture = crtResult
-                }
-
-            case .lumaBreathing where settings.postEffects.lumaBreathingEnabled:
-                if let lumaResult = metalDitherer.applyLumaBreathing(
-                    to: processedTexture,
-                    speed: settings.postEffects.lumaBreathingSpeed,
-                    intensity: settings.postEffects.lumaBreathingIntensity,
-                    threshold: settings.postEffects.lumaBreathingThreshold,
-                    time: settings.exportTime ?? 0.0
-                ) {
-                    processedTexture = lumaResult
-                }
-
-            default:
-                continue
+    private static func baseMaxDimension(for device: MTLDevice) -> CGFloat {
+        let memory = ProcessInfo.processInfo.physicalMemory
+        let baseMax: CGFloat = memory >= 6_000_000_000 ? 4096 : 2048
+        if #available(iOS 16.0, macOS 10.12, *) {
+            let workingSet = Double(device.recommendedMaxWorkingSetSize)
+            if workingSet > 0 {
+                let workingSetDimension = CGFloat(sqrt(workingSet / 4.0))
+                return min(baseMax, workingSetDimension)
             }
         }
+        return baseMax
+    }
 
-
-
-        if didDownscale,
-           let upscaled = metalDitherer.applyDitherNearestUpscale(
-            to: processedTexture,
-            scale: Float(settings.pixelSize),
-            targetWidth: Int(originalSize.width),
-            targetHeight: Int(originalSize.height)
-           ) {
-            processedTexture = upscaled
+    private func prepareImage(_ image: UIImage) throws -> UIImage {
+        guard let cgImage = image.cgImage, cgImage.width > 0, cgImage.height > 0 else {
+            throw ProcessingError.invalidImage
         }
-
-        // Convert back to UIImage
-        guard let finalImage = metalDitherer.convertTextureToUIImage(processedTexture) else {
-            throw NSError(domain: "ImageProcessor", code: -3, userInfo: [NSLocalizedDescriptionKey: "Failed to convert texture to image"])
+        let maxDimension = adjustedMaxDimension()
+        let currentMax = CGFloat(max(cgImage.width, cgImage.height))
+        guard currentMax > 0 else {
+            throw ProcessingError.invalidImage
         }
-
-        if settings.maskIntensity > 0,
-           let ciImage = CIImage(image: finalImage),
-           let filter = CIFilter(name: "CISharpenLuminance") {
-            filter.setValue(ciImage, forKey: kCIInputImageKey)
-            filter.setValue(min(2.0, max(0.0, settings.maskIntensity * 2.0)), forKey: kCIInputSharpnessKey)
-            if let outputImage = filter.outputImage,
-               let cgImage = ciContext.createCGImage(outputImage, from: outputImage.extent) {
-                return UIImage(cgImage: cgImage, scale: finalImage.scale, orientation: finalImage.imageOrientation)
-            }
+        if currentMax > maxDimension {
+            return scaleImage(image, to: maxDimension)
         }
+        let maxPixels = maxAllowedPixels()
+        let currentPixels = Double(cgImage.width * cgImage.height)
+        if currentPixels > maxPixels {
+            let targetDimension = CGFloat(sqrt(maxPixels))
+            return scaleImage(image, to: targetDimension)
+        }
+        return image
+    }
 
-        return finalImage
+    private func adjustedMaxDimension() -> CGFloat {
+        let thermal = ProcessInfo.processInfo.thermalState
+        let thermalScale: CGFloat
+        switch thermal {
+        case .serious, .critical:
+            thermalScale = 0.5
+        case .fair:
+            thermalScale = 0.75
+        default:
+            thermalScale = 1.0
+        }
+        let lowPowerScale: CGFloat = ProcessInfo.processInfo.isLowPowerModeEnabled ? 0.75 : 1.0
+        return maxBaseDimension * thermalScale * lowPowerScale
+    }
+
+    private func maxAllowedPixels() -> Double {
+        let memory = Double(ProcessInfo.processInfo.physicalMemory)
+        let budget = memory * 0.08
+        let bytesPerPixel = 4.0
+        return budget / bytesPerPixel
+    }
+
+    private func scaleImage(_ image: UIImage, to maxDimension: CGFloat) -> UIImage {
+        let scale = maxDimension / max(image.size.width, image.size.height)
+        let newSize = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        let renderer = UIGraphicsImageRenderer(size: newSize)
+        return renderer.image { _ in
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+        }
+    }
+
+    private func adjustSettingsForThermals(_ settings: ProcessingSettings) -> ProcessingSettings {
+        var adjusted = settings
+        let thermal = ProcessInfo.processInfo.thermalState
+        let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+        if thermal == .serious || thermal == .critical || lowPower {
+            adjusted.postEffects.bloom.blurRadius = min(adjusted.postEffects.bloom.blurRadius, 8.0)
+            adjusted.postEffects.bloom.intensity = min(adjusted.postEffects.bloom.intensity, 1.0)
+            adjusted.postEffects.lumaBreathingIntensity = min(adjusted.postEffects.lumaBreathingIntensity, 0.6)
+        }
+        return adjusted
     }
 }
 

@@ -1,11 +1,14 @@
+import AVFoundation
 import Observation
 import Photos
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 private enum GalleryTheme {
   static let background = Color(red: 11/255, green: 11/255, blue: 12/255)
   static let topBar = Color(red: 18/255, green: 18/255, blue: 20/255)
+  static let panel = Color(red: 18/255, green: 18/255, blue: 20/255)
   static let separator = Color.white.opacity(0.08)
   static let primaryText = Color.white
   static let secondaryText = Color.white.opacity(0.6)
@@ -17,24 +20,25 @@ public struct GalleryView: View {
   @Bindable public var library: PhotoLibraryModel
   public var matchedAssetID: Binding<String?>
   public var namespace: Namespace.ID
-  public var onImageSelected: (UIImage, Data?, Data?) -> Void
+  public var onMediaSelected: (MediaSelection) -> Void
   
   // Prefetching for better scroll performance
   @State private var prefetchingManager: PHCachingImageManager?
   @State private var visibleAssetIdentifiers = Set<String>()
   @State private var prefetchErrorCount = 0
   @State private var isPrefetchingEnabled = true
+  @State private var showingDocumentPicker = false
 
   public init(
     library: PhotoLibraryModel,
     matchedAssetID: Binding<String?>,
     namespace: Namespace.ID,
-    onImageSelected: @escaping (UIImage, Data?, Data?) -> Void
+    onMediaSelected: @escaping (MediaSelection) -> Void
   ) {
     self.library = library
     self.matchedAssetID = matchedAssetID
     self.namespace = namespace
-    self.onImageSelected = onImageSelected
+    self.onMediaSelected = onMediaSelected
   }
 
   public var body: some View {
@@ -45,6 +49,11 @@ public struct GalleryView: View {
     .onAppear {
       library.requestAccess()
       setupPrefetching()
+    }
+    .sheet(isPresented: $showingDocumentPicker) {
+      DocumentPicker { url in
+        loadMediaFromFile(url: url)
+      }
     }
   }
 
@@ -148,9 +157,22 @@ public struct GalleryView: View {
 
       Spacer()
 
-      Text("Recents")
-        .font(.system(size: 12, weight: .medium))
-        .foregroundColor(GalleryTheme.secondaryText)
+      HStack(spacing: 12) {
+        Button {
+          showingDocumentPicker = true
+        } label: {
+          Image(systemName: "folder")
+            .font(.system(size: 14, weight: .semibold))
+            .foregroundColor(GalleryTheme.secondaryText)
+            .frame(width: 32, height: 32)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Import from Files")
+
+        Text("Recents")
+          .font(.system(size: 12, weight: .medium))
+          .foregroundColor(GalleryTheme.secondaryText)
+      }
     }
     .padding(.horizontal, 20)
     .padding(.top, 12)
@@ -182,7 +204,7 @@ public struct GalleryView: View {
         } else if library.assets.isEmpty {
           VStack(spacing: 12) {
             if let errorMessage = library.errorMessage {
-              Text("Unable to load photos")
+              Text("Unable to load library")
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundColor(GalleryTheme.primaryText)
               Text(errorMessage)
@@ -199,59 +221,101 @@ public struct GalleryView: View {
               .background(GalleryTheme.accentFill.opacity(0.3))
               .clipShape(Capsule())
             } else {
-              Text("No photos found.")
+              Text("No media found.")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundColor(GalleryTheme.secondaryText)
             }
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-          ScrollView {
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
-            LazyVGrid(columns: columns, spacing: 2) {
-              ForEach(Array(library.assets.enumerated()), id: \.offset) { index, asset in
-                Button {
-                  let selectedID = asset.localIdentifier
-                  withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
-                    matchedAssetID.wrappedValue = selectedID
-                  }
-                  library.requestFullImage(for: asset) { image, data, depthData in
-                    guard let image = image else {
-                      print("Failed to load full image for asset \(asset.localIdentifier)")
+          ZStack {
+            ScrollView {
+              let columns = Array(repeating: GridItem(.flexible(), spacing: 2), count: 3)
+              LazyVGrid(columns: columns, spacing: 2) {
+                ForEach(Array(library.assets.enumerated()), id: \.offset) { index, asset in
+                  Button {
+                    let selectedID = asset.localIdentifier
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                      matchedAssetID.wrappedValue = selectedID
+                    }
+                    switch asset.mediaType {
+                    case .image:
+                      library.requestFullImage(for: asset) { image, data, depthData in
+                        guard let image = image else {
+                          print("Failed to load full image for asset \(asset.localIdentifier)")
+                          withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                            matchedAssetID.wrappedValue = nil
+                          }
+                          return
+                        }
+                        onMediaSelected(.image(image, data, depthData))
+                      }
+                    case .video:
+                      library.requestVideoAsset(for: asset) { avAsset, previewImage in
+                        guard let avAsset else {
+                          print("Failed to load video for asset \(asset.localIdentifier)")
+                          withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
+                            matchedAssetID.wrappedValue = nil
+                          }
+                          return
+                        }
+                        onMediaSelected(.video(avAsset, previewImage))
+                      }
+                    default:
                       withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) {
                         matchedAssetID.wrappedValue = nil
                       }
-                      return
                     }
-                    onImageSelected(image, data, depthData)
+                  } label: {
+                    AssetThumbnailView(
+                      asset: asset,
+                      library: library,
+                      namespace: namespace,
+                      matchedID: matchedAssetID.wrappedValue
+                    )
                   }
-                } label: {
-                  AssetThumbnailView(
-                    asset: asset,
-                    library: library,
-                    namespace: namespace,
-                    matchedID: matchedAssetID.wrappedValue
-                  )
-                }
-                .buttonStyle(.plain)
-                .onAppear {
-                  // Prefetch nearby images for smoother scrolling
-                  prefetchAssets(around: index, in: library.assets)
-                  
-                  // Load more assets when approaching the end (5 items before)
-                  if index >= library.assets.count - 5 && !library.isLoadingMore {
-                    library.loadMoreAssets()
+                  .buttonStyle(.plain)
+                  .onAppear {
+                    // Prefetch nearby images for smoother scrolling
+                    prefetchAssets(around: index, in: library.assets)
+                    
+                    // Load more assets when approaching the end (5 items before)
+                    if index >= library.assets.count - 5 && !library.isLoadingMore {
+                      library.loadMoreAssets()
+                    }
                   }
                 }
               }
+              .padding(.horizontal, 2)
+              .padding(.bottom, 12)
             }
-            .padding(.horizontal, 2)
-            .padding(.bottom, 12)
-          }
-          .refreshable {
-            // Pull to refresh support
-            resetPrefetchingState()
-            library.refreshAssets()
+            .refreshable {
+              // Pull to refresh support
+              resetPrefetchingState()
+              library.refreshAssets()
+            }
+
+            if library.isMediaLoading {
+              VStack(spacing: 12) {
+                if library.mediaLoadingProgress > 0 {
+                  ProgressView(value: library.mediaLoadingProgress)
+                    .progressViewStyle(.linear)
+                    .tint(GalleryTheme.accent)
+                    .frame(width: 200)
+                } else {
+                  ProgressView()
+                    .progressViewStyle(.circular)
+                    .tint(GalleryTheme.secondaryText)
+                }
+
+                Text(library.mediaLoadingMessage ?? "Loading media...")
+                  .font(.system(size: 12, weight: .medium))
+                  .foregroundColor(GalleryTheme.secondaryText)
+              }
+              .padding(16)
+              .background(GalleryTheme.panel)
+              .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
           }
         }
       } else if library.authorizationStatus == .denied || library.authorizationStatus == .restricted {
@@ -285,6 +349,70 @@ public struct GalleryView: View {
       }
     }
   }
+
+  private func loadMediaFromFile(url: URL) {
+    guard url.startAccessingSecurityScopedResource() else { return }
+    defer { url.stopAccessingSecurityScopedResource() }
+
+    let type = UTType(filenameExtension: url.pathExtension)
+    if type?.conforms(to: .image) == true,
+       let data = try? Data(contentsOf: url),
+       let image = UIImage(data: data) {
+      onMediaSelected(.image(image, data, nil))
+      return
+    }
+
+    if type?.conforms(to: .movie) == true {
+      let tempURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString)
+        .appendingPathExtension(url.pathExtension.isEmpty ? "mov" : url.pathExtension)
+      if (try? FileManager.default.copyItem(at: url, to: tempURL)) != nil {
+        let asset = AVAsset(url: tempURL)
+        let preview = generateVideoPreview(for: asset)
+        onMediaSelected(.video(asset, preview))
+      }
+    }
+  }
+
+  private func generateVideoPreview(for asset: AVAsset) -> UIImage? {
+    let generator = AVAssetImageGenerator(asset: asset)
+    generator.appliesPreferredTrackTransform = true
+    let time = CMTime(seconds: 0, preferredTimescale: 600)
+    if let cgImage = try? generator.copyCGImage(at: time, actualTime: nil) {
+      return UIImage(cgImage: cgImage)
+    }
+    return nil
+  }
+}
+
+private struct DocumentPicker: UIViewControllerRepresentable {
+  let onPick: (URL) -> Void
+
+  func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.image, .movie])
+    picker.delegate = context.coordinator
+    picker.allowsMultipleSelection = false
+    return picker
+  }
+
+  func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+
+  func makeCoordinator() -> Coordinator {
+    Coordinator(onPick: onPick)
+  }
+
+  final class Coordinator: NSObject, UIDocumentPickerDelegate {
+    let onPick: (URL) -> Void
+
+    init(onPick: @escaping (URL) -> Void) {
+      self.onPick = onPick
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+      guard let url = urls.first else { return }
+      onPick(url)
+    }
+  }
 }
 
 private struct AssetThumbnailView: View {
@@ -309,6 +437,24 @@ private struct AssetThumbnailView: View {
         } else {
           GalleryTheme.background.opacity(0.6)
         }
+
+        if asset.mediaType == .video {
+          VStack {
+            Spacer()
+            HStack {
+              Image(systemName: "play.fill")
+                .font(.system(size: 10, weight: .semibold))
+              Text(Self.formatDuration(asset.duration))
+                .font(.system(size: 10, weight: .semibold))
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(Color.black.opacity(0.6))
+            .clipShape(Capsule())
+            .padding(6)
+          }
+        }
       }
       .onAppear {
         requestThumbnail(size: proxy.size)
@@ -324,5 +470,12 @@ private struct AssetThumbnailView: View {
     library.requestThumbnail(for: asset, targetSize: targetSize) { image in
       self.image = image
     }
+  }
+
+  private static func formatDuration(_ duration: TimeInterval) -> String {
+    let totalSeconds = max(0, Int(duration.rounded()))
+    let minutes = totalSeconds / 60
+    let seconds = totalSeconds % 60
+    return String(format: "%d:%02d", minutes, seconds)
   }
 }

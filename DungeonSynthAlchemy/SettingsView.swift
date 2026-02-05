@@ -11,8 +11,11 @@ public struct SettingsView: View {
   }
   
   public var body: some View {
-    NavigationStack {
-      Form {
+    GeometryReader { geometry in
+      let safeAreaInsets = geometry.safeAreaInsets
+      
+      NavigationStack {
+        Form {
         Section("Appearance") {
           Picker("Theme", selection: $appTheme) {
             Text("System").tag("system")
@@ -41,15 +44,23 @@ public struct SettingsView: View {
           Link("GitHub Repository", destination: URL(string: "https://github.com")!)
             .foregroundStyle(Color.accentColor)
         }
-      }
-      .navigationTitle("Settings")
-      .navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button("Done") {
-            dismiss()
+        }
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItem(placement: .topBarTrailing) {
+            Button("Done") {
+              dismiss()
+            }
+            .accessibilityHint("Closes settings and returns to previous screen")
           }
         }
+        .padding(EdgeInsets(
+          top: safeAreaInsets.top,
+          leading: safeAreaInsets.leading,
+          bottom: safeAreaInsets.bottom,
+          trailing: safeAreaInsets.trailing
+        ))
       }
     }
   }

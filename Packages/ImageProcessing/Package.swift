@@ -13,7 +13,9 @@ let package = Package(
       resources: [
         .process("Shaders.metal"),
         .process("DepthProcessor.metal"),
-        .process("ProceduralGenerator.metal")
+        .process("ProceduralGenerator.metal"),
+        .process("DungeonKernel.metal"),
+        .process("ShadersV5.metal")
       ]
     ),
     .testTarget(

@@ -53,7 +53,10 @@ public final class ImageGenerator {
 
     public init(device: MTLDevice) throws {
         self.device = device
-        self.commandQueue = device.makeCommandQueue()!
+        guard let queue = device.makeCommandQueue() else {
+            throw NSError(domain: "ImageGenerator", code: -2, userInfo: [NSLocalizedDescriptionKey: "Failed to create Metal command queue"])
+        }
+        self.commandQueue = queue
 
         try setupPipelines()
     }

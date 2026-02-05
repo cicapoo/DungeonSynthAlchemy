@@ -32,6 +32,9 @@ public struct CompactToggle: View {
       Toggle("", isOn: $isOn)
         .labelsHidden()
         .toggleStyle(SwitchToggleStyle(tint: tint))
+        .accessibilityLabel(title)
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityHint("Double tap to toggle \(title)")
     }
     .frame(width: width)
     .padding(.vertical, 4)

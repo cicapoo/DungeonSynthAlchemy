@@ -5,7 +5,7 @@ import CoreGraphics
 
 // MARK: - Parameter Structs (Matched to Metal)
 
-struct PreprocessParams {
+public struct PreprocessParams: Sendable {
   var contrastFactor: Float
   var brightness: Float
   var saturation: Float
@@ -20,7 +20,7 @@ struct PreprocessParams {
   var padding: UInt32
 }
 
-struct DitherParams {
+public struct DitherParams: Sendable {
   var paletteCount: UInt32
   var threshold: Float
   var method: UInt32
@@ -30,34 +30,12 @@ struct DitherParams {
   var padding: UInt32
 }
 
-struct ASCIIParams {
-  var cellSize: UInt32
-  var colorMode: UInt32
-  var inverted: UInt32
-}
-
-struct ASCIIColorParams {
-  var cellSize: UInt32
-  var posterizeLevels: UInt32
-  var colorMode: UInt32
-  var inverted: UInt32
-}
-
-struct ASCIIParamsV4 {
-  var cellSize: UInt32
-  var glyphW: UInt32
-  var glyphH: UInt32
-  var atlasCols: UInt32
-  var colorMode: UInt32
-  var threshold: Float
-  var glyphStyle: UInt32
-  var invertLuma: UInt32
-  var width: Float
-  var height: Float
-}
+// MARK: - ASCII Functionality REMOVED
+// All ASCII functionality has been consolidated into ASCIIEffect.swift
+// This eliminates conflicts and provides a unified interface
 
 // v4.4.0: Enhanced dither params matching Metal shader
-struct DitherAdvancedParamsV4 {
+struct DitherAdvancedParamsV4: Sendable {
   var threshold: Float
   var ditherStrength: Float
   var ditherMethod: UInt32
@@ -70,7 +48,7 @@ struct DitherAdvancedParamsV4 {
 }
 
 // v4.6.0: Glitch effect parameters matching Metal shader
-struct GlitchParamsV4 {
+struct GlitchParamsV4: Sendable {
   var intensity: Float
   var blockDisplacement: Float
   var lineTearing: Float
@@ -83,118 +61,31 @@ struct GlitchParamsV4 {
   var height: Float
 }
 
-// v4.6.0: CRT effect parameters matching Metal shader
-struct CRTParamsV4 {
-  var curvature: Float
-  var scanlines: Float
-  var phosphorMask: Float
-  var chromaBleed: Float
-  var vignette: Float
-  var noise: Float
-  var time: Float
-  var algorithm: UInt32   // 0=CRT Royale, 1=Mega Bezel
-  var width: Float
-  var height: Float
+struct ScanlinesParams: Sendable {
+  var lineSize: Float
+  var darkness: Float
 }
 
 // v4.6.0: Luma breathing parameters matching Metal shader
-struct LumaBreathParamsV4 {
+/// Единая структура параметров для эффекта дыхания свечения
+struct LumaBreathParamsV4: Sendable {
     var time: Float
     var speed: Float
     var intensity: Float
     var threshold: Float
+    var padding: Float = 0  // Для выравнивания памяти Metal
 }
 
-// MARK: - Bayer Ordered Dithering (v4.7.1)
-// Professional Bayer matrix dithering with palette quantization
-public struct BayerDitherSettings: Equatable, Sendable {
-    public var strength: Float = 0.8
-    public var saturationBoost: Float = 0.3
-    public var blurRadius: Float = 1.5
-    public var matrixSize: UInt32 = 4 // 4 or 8
+// MARK: - Backward Compatibility (v4.8.0)
+// BayerDitherSettings is now DitherSettings in DitherEffect.swift
+public typealias BayerDitherSettings = DitherSettings
 
-    public enum PastelPalette: Equatable, Sendable, Hashable {
-        case `default`
-        case vintage
-        case synthwave
-        case custom([SIMD3<Float>])
-
-        public static var allCases: [PastelPalette] {
-            return [.default, .vintage, .synthwave]
-        }
-
-        public var colors: [SIMD3<Float>] {
-            switch self {
-            case .default:
-                return [
-                    SIMD3<Float>(0.95, 0.95, 0.95), // White
-                    SIMD3<Float>(0.9, 0.7, 0.7),    // Light pink
-                    SIMD3<Float>(0.7, 0.8, 0.9),    // Light blue
-                    SIMD3<Float>(0.8, 0.9, 0.7),    // Light green
-                    SIMD3<Float>(0.9, 0.8, 0.6),    // Light yellow
-                    SIMD3<Float>(0.8, 0.6, 0.9),    // Light purple
-                    SIMD3<Float>(0.6, 0.8, 0.7),    // Light teal
-                    SIMD3<Float>(0.2, 0.2, 0.2)     // Dark gray
-                ]
-            case .vintage:
-                return [
-                    SIMD3<Float>(0.95, 0.92, 0.88), // Sepia
-                    SIMD3<Float>(0.85, 0.75, 0.65),
-                    SIMD3<Float>(0.75, 0.65, 0.55),
-                    SIMD3<Float>(0.65, 0.55, 0.45),
-                    SIMD3<Float>(0.3, 0.3, 0.3),
-                    SIMD3<Float>(0.1, 0.1, 0.1)
-                ]
-            case .synthwave:
-                return [
-                    SIMD3<Float>(1.0, 0.0, 0.5),   // Hot pink
-                    SIMD3<Float>(0.0, 0.5, 1.0),   // Electric blue
-                    SIMD3<Float>(1.0, 1.0, 0.0),   // Yellow
-                    SIMD3<Float>(0.0, 1.0, 0.5),   // Cyan
-                    SIMD3<Float>(1.0, 0.5, 0.0),   // Orange
-                    SIMD3<Float>(0.5, 0.0, 1.0),   // Purple
-                    SIMD3<Float>(0.0, 0.0, 0.0),   // Black
-                    SIMD3<Float>(1.0, 1.0, 1.0)    // White
-                ]
-            case .custom(let colors):
-                return colors
-            }
-        }
-    }
-
-    public var palette: PastelPalette = .default
-
-    public init(
-        strength: Float = 0.8,
-        saturationBoost: Float = 0.3,
-        blurRadius: Float = 1.5,
-        matrixSize: UInt32 = 4,
-        palette: PastelPalette = .default
-    ) {
-        self.strength = strength
-        self.saturationBoost = saturationBoost
-        self.blurRadius = blurRadius
-        self.matrixSize = matrixSize
-        self.palette = palette
-    }
-}
-
-// MARK: - Bayer Dithering Parameters
-struct BayerDitherParams {
-    var ditherStrength: Float
-    var saturationBoost: Float
-    var blurRadius: Float
-    var matrixSize: UInt32
-}
-
-// MARK: - Palette Quantization Parameters
-struct PaletteQuantizationParams {
-    var paletteSize: UInt32
-}
+// MARK: - v4.8.1: BayerDitherParams and PaletteQuantizationParams REMOVED
+// Dither parameters are now in DitherEffect.swift (DitherShaderParams, PaletteQuantParams)
 
 // MARK: - Plasma Generator (v4.7)
 // Advanced liquid color animation with multi-frequency waves
-struct PlasmaParamsV4 {
+struct PlasmaParamsV4: Sendable {
     var width: Float
     var height: Float
     var time: Float
@@ -207,7 +98,7 @@ struct PlasmaParamsV4 {
 
 // MARK: - Cellular Automata (v4.7)
 // Conway's Game of Life with multi-state evolution
-struct CellularAutomataParamsV4 {
+struct CellularAutomataParamsV4: Sendable {
     var width: Float
     var height: Float
     var time: Float
@@ -220,7 +111,7 @@ struct CellularAutomataParamsV4 {
 
 // MARK: - Synth Grid Generator (v4.7)
 // Retro-wave perspective grid with animated elements
-struct SynthGridParamsV4 {
+struct SynthGridParamsV4: Sendable {
     var width: Float
     var height: Float
     var time: Float
@@ -236,7 +127,7 @@ struct SynthGridParamsV4 {
 
 // MARK: - Mesh Gradient Generator (v4.7)
 // Advanced multi-point gradient with smooth transitions
-struct MeshGradientParamsV4 {
+struct MeshGradientParamsV4: Sendable {
     var width: Float
     var height: Float
     var time: Float
@@ -257,47 +148,40 @@ enum DitherKernelMethod: Int32 {
 
 final class MetalDitherer {
   internal let device: MTLDevice
-  private let commandQueue: MTLCommandQueue
+  internal let commandQueue: MTLCommandQueue  // internal for ASCIIEffect.swift integration
   private let textureLoader: MTKTextureLoader
+  internal let metalLibrary: MTLLibrary  // internal for V5 extensions
+  private let capabilities: MetalSupport
+
+  // v4.9.6: Metal FX Upscaler (iOS 26+)
+  private let universalUpscaler: UniversalUpscaler?
+  
+  // v5.0.0: Argument Buffer Manager (iOS 26+)
+  private let parameterManager: UniversalParameterManager
 
   // Current algorithm state (for pipeline switching)
   private var currentAlgorithm: DitherMethod = .bayer
 
   // Pipelines
-  private let preprocessPipeline: MTLComputePipelineState
-  private let ditherPipeline: MTLComputePipelineState
+  internal let preprocessPipeline: MTLComputePipelineState  // internal for V5 extensions
+  internal let ditherPipeline: MTLComputePipelineState  // internal for V5 extensions
   private let upscalePipeline: MTLComputePipelineState
   private let downscalePipeline: MTLComputePipelineState
   private let saturationPipeline: MTLComputePipelineState
-  private let bloomPipeline: MTLComputePipelineState
-  private let asciiPipeline: MTLComputePipelineState
-  private let ditherJarvisPipeline: MTLComputePipelineState
-  private let ditherStuckiPipeline: MTLComputePipelineState
-  private let ditherSierraPipeline: MTLComputePipelineState
 
-  // PHASE 2: Smart GPU Shaders (v4.7.1: Removed legacy refs to non-existent functions)
+  // PHASE 2: Legacy dither pipelines removed - all dithering unified in DitherEffect.swift
   // floydSteinbergPipeline and asciiArtPipeline were removed - use V4 versions instead
-  
+
   // PHASE 3: New procedural pipelines
-  private let crtProceduralPipeline: MTLComputePipelineState
-  private let asciiColorPipeline: MTLComputePipelineState
   private let ditherNearestPipeline: MTLComputePipelineState
   private let saturationOptimizedPipeline: MTLComputePipelineState
-  private let asciiArtV4Pipeline: MTLComputePipelineState?
+  // NOTE: ASCII pipelines removed - all ASCII functionality is now in ASCIIEffect.swift
   
-  // v4.4.0: Professional dithering pipelines (kept: FloydSteinberg, Atkinson, Jarvis)
-  private let ditherFloydSteinbergV4Pipeline: MTLComputePipelineState?
-  private let ditherAtkinsonV4Pipeline: MTLComputePipelineState?
-  private let ditherJarvisV4Pipeline: MTLComputePipelineState?
-  private let ditherSierraV4Pipeline: MTLComputePipelineState?
-  private let ditherStuckiV4Pipeline: MTLComputePipelineState?
-  private let ditherTwoRowSierraV4Pipeline: MTLComputePipelineState?
+  // v4.8.0: Legacy V4 dither pipelines REMOVED - unified in DitherEffect.swift
 
-  // v4.6.0: Professional Glitch & CRT pipelines
-  private let glitchBlockDisplacementV4Pipeline: MTLComputePipelineState?
-  private let crtProfessionalV4Pipeline: MTLComputePipelineState?
-  private let lumaBreathingV4Pipeline: MTLComputePipelineState?
-  private let glitchCRTCombinedV4Pipeline: MTLComputePipelineState?
+  // v4.6.0: Professional Glitch pipelines
+  internal let glitchBlockDisplacementV4Pipeline: MTLComputePipelineState?  // internal for V5 extensions
+  internal let lumaBreathingV4Pipeline: MTLComputePipelineState?  // internal for V5 extensions
 
   // v4.7.0: Plasma Generator pipeline
   private let plasmaGeneratorV4Pipeline: MTLComputePipelineState?
@@ -311,23 +195,47 @@ final class MetalDitherer {
   // v4.7.0: Mesh Gradient pipeline
   private let meshGradientV4Pipeline: MTLComputePipelineState?
 
-  // v4.7.1: Bayer Ordered Dithering pipelines
-  private let bayerDitherPipeline: MTLComputePipelineState?
-  private let paletteQuantizationPipeline: MTLComputePipelineState?
-  private let bayerDitherPreviewPipeline: MTLComputePipelineState?
+  // v4.8.0: Unified Dither pipelines (accessed via DitherEffect.swift)
+  internal let bayerDitherPipeline: MTLComputePipelineState?
+  internal let paletteQuantizationPipeline: MTLComputePipelineState?
+  internal let bayerDitherPreviewPipeline: MTLComputePipelineState?
 
   // Bloom Pipeline: Advanced multi-pass bloom effects
   private let bloomThresholdPipeline: MTLComputePipelineState?
   private let bloomHorizontalBlurPipeline: MTLComputePipelineState?
   private let bloomVerticalBlurPipeline: MTLComputePipelineState?
   private let bloomCompositePipeline: MTLComputePipelineState?
-  private let bloomPreviewPipeline: MTLComputePipelineState?
 
-  // Phosphor Mask Pipeline: CRT Royale aperture grille
-  private let phosphorMaskPipeline: MTLComputePipelineState?
+  // Scanlines Pipeline: horizontal scanlines only
+  internal let scanlinesPipeline: MTLComputePipelineState?  // internal for V5 extensions
+
+  // DungeonKernel shader pass (Shader Effects tab)
+  private var dungeonPipeline: MTLRenderPipelineState?
+  private var dungeonPipelinePixelFormat: MTLPixelFormat?
+  private var dungeonSampler: MTLSamplerState?
+  private var dungeonVertexBuffer: MTLBuffer?
+  private var dungeonBayerTexture: MTLTexture?
+  private var dungeonPaletteLUT: MTLTexture?
+  private var dungeonPaletteName: String?
+  private var dungeonPaletteColorCount: Int = -1
+  private var dungeonPalettePipeline: MTLComputePipelineState?
 
   // Dummy текстура для depth, если данных нет (1x1 белый пиксель)
   private var fallbackDepthTexture: MTLTexture?
+
+  // MARK: - Pipeline Accessors (for DitherEffect.swift)
+
+  func getBayerDitherPipeline() -> MTLComputePipelineState? {
+    return bayerDitherPipeline
+  }
+
+  func getBayerDitherPreviewPipeline() -> MTLComputePipelineState? {
+    return bayerDitherPreviewPipeline
+  }
+
+  func getPaletteQuantizationPipeline() -> MTLComputePipelineState? {
+    return paletteQuantizationPipeline
+  }
 
   // MARK: - Algorithm Update (Critical Fix)
 
@@ -376,6 +284,7 @@ final class MetalDitherer {
     self.textureLoader = MTKTextureLoader(device: device)
 
     do {
+      self.capabilities = MetalSupport.detect(device: device)
       // Try to load Metal library from the package bundle first, then fallback to main
       let library: MTLLibrary
       if let packageLibrary = try? device.makeDefaultLibrary(bundle: Bundle.module) {
@@ -400,58 +309,36 @@ final class MetalDitherer {
       // [DEBUG] Check function loading - silent for optional shaders
       // Note: V4 advanced shaders are optional and will gracefully fallback
 
+      self.metalLibrary = library
+
       guard let preFunc = library.makeFunction(name: "preprocessKernel"),
             let ditherFunc = library.makeFunction(name: "ditherKernel"),
             let upFunc = library.makeFunction(name: "upscaleNearestKernel"),
             let downFunc = library.makeFunction(name: "downscaleKernel"),
             let satFunc = library.makeFunction(name: "saturationKernel"),
-            let bloomFunc = library.makeFunction(name: "bloomKernel"),
-            let asciiFunc = library.makeFunction(name: "asciiKernel"),
-            let ditherJarvisFunc = library.makeFunction(name: "ditherJarvisKernel"),
-            let ditherStuckiFunc = library.makeFunction(name: "ditherStuckiKernel"),
-            let ditherSierraFunc = library.makeFunction(name: "ditherSierraKernel"),
-            let crtProceduralFunc = library.makeFunction(name: "crtProceduralKernel"),
-            let asciiColorFunc = library.makeFunction(name: "asciiColorKernel"),
             let ditherNearestFunc = library.makeFunction(name: "ditherNearestKernel"),
             let satOptimizedFunc = library.makeFunction(name: "saturationOptimizedKernel") else {
         print("[MetalDitherer] Failed to find required Metal functions")
         return nil
       }
+      // NOTE: Legacy dither kernels (Jarvis, Stucki, Sierra) removed - use unified dithering in DitherEffect.swift
 
       preprocessPipeline = try device.makeComputePipelineState(function: preFunc)
       ditherPipeline = try device.makeComputePipelineState(function: ditherFunc)
       upscalePipeline = try device.makeComputePipelineState(function: upFunc)
       downscalePipeline = try device.makeComputePipelineState(function: downFunc)
       saturationPipeline = try device.makeComputePipelineState(function: satFunc)
-      bloomPipeline = try device.makeComputePipelineState(function: bloomFunc)
-      asciiPipeline = try device.makeComputePipelineState(function: asciiFunc)
-      ditherJarvisPipeline = try device.makeComputePipelineState(function: ditherJarvisFunc)
-      ditherStuckiPipeline = try device.makeComputePipelineState(function: ditherStuckiFunc)
-      ditherSierraPipeline = try device.makeComputePipelineState(function: ditherSierraFunc)
-      
-      // PHASE 2: Legacy GPU shader refs removed in v4.7.1
-      // (floyd_steinberg_dither was removed; use v4 kernels)
 
       // PHASE 3: Initialize new pipelines
-      crtProceduralPipeline = try device.makeComputePipelineState(function: crtProceduralFunc)
-      asciiColorPipeline = try device.makeComputePipelineState(function: asciiColorFunc)
       ditherNearestPipeline = try device.makeComputePipelineState(function: ditherNearestFunc)
       saturationOptimizedPipeline = try device.makeComputePipelineState(function: satOptimizedFunc)
-      
-      // v4.4.0: Initialize professional dithering pipelines (optional - graceful fallback)
-      ditherFloydSteinbergV4Pipeline = Self.compileKernel(library: library, functionName: "ditherFloydSteinbergKernel_v4")
-      ditherAtkinsonV4Pipeline = Self.compileKernel(library: library, functionName: "ditherAtkinsonKernel_v4")
-      ditherJarvisV4Pipeline = Self.compileKernel(library: library, functionName: "ditherJarvisKernel_v4")
-      ditherSierraV4Pipeline = Self.compileKernel(library: library, functionName: "ditherSierraKernel_v4")
-      ditherStuckiV4Pipeline = Self.compileKernel(library: library, functionName: "ditherStuckiKernel_v4")
-      ditherTwoRowSierraV4Pipeline = Self.compileKernel(library: library, functionName: "ditherTwoRowSierraKernel_v4")
-      asciiArtV4Pipeline = Self.compileKernel(library: library, functionName: "ascii_art_kernel")
+      // NOTE: ASCII pipelines removed - see ASCIIEffect.swift
 
-      // v4.6.0: Initialize professional Glitch & CRT pipelines (optional - graceful fallback)
+      // v4.8.0: Legacy V4 dither pipelines removed - all dithering unified in DitherEffect.swift
+
+      // v4.6.0: Initialize professional Glitch pipelines (optional - graceful fallback)
       glitchBlockDisplacementV4Pipeline = Self.compileKernel(library: library, functionName: "glitchBlockDisplacementKernel_v4")
-      crtProfessionalV4Pipeline = Self.compileKernel(library: library, functionName: "crtProfessionalKernel_v4")
       lumaBreathingV4Pipeline = Self.compileKernel(library: library, functionName: "lumaBreathingKernel_v4")
-      glitchCRTCombinedV4Pipeline = Self.compileKernel(library: library, functionName: "glitchCRTCombinedKernel_v4")
 
       // v4.7.0: Initialize procedural generators
       plasmaGeneratorV4Pipeline = Self.compileKernel(library: library, functionName: "plasmaGenerator_v4")
@@ -469,14 +356,28 @@ final class MetalDitherer {
   bloomHorizontalBlurPipeline = Self.compileKernel(library: library, functionName: "gaussianBlurHorizontalKernel")
   bloomVerticalBlurPipeline = Self.compileKernel(library: library, functionName: "gaussianBlurVerticalKernel")
   bloomCompositePipeline = Self.compileKernel(library: library, functionName: "bloomCompositeKernel")
-  bloomPreviewPipeline = Self.compileKernel(library: library, functionName: "bloomPreviewKernel")
+  // preview kernel removed; use multi-pass for both preview and export
 
+  // Scanlines Pipeline
+  scanlinesPipeline = Self.compileKernel(library: library, functionName: "scanlinesKernel")
 
-
-  // Phosphor Mask Pipeline: CRT Royale aperture grille
-  phosphorMaskPipeline = Self.compileKernel(library: library, functionName: "phosphorMaskKernel")
-
-      self.fallbackDepthTexture = createFallbackDepth(device: device)
+      self.fallbackDepthTexture = Self.createFallbackDepth(device: device)
+      
+      // v4.9.6: Initialize Metal FX Upscaler (iOS 26+)
+      self.universalUpscaler = UniversalUpscaler(device: device, commandQueue: queue)
+      if self.universalUpscaler != nil {
+        print("[MetalDitherer] Metal FX Upscaler initialized successfully")
+      } else {
+        print("[MetalDitherer] Warning: Universal Upscaler initialization failed, using legacy upscaling")
+      }
+      
+      // v5.0.0: Initialize Argument Buffer Manager (iOS 26+)
+      self.parameterManager = UniversalParameterManager(device: device)
+      if parameterManager.supportsArgumentBuffers {
+        print("[MetalDitherer] Argument Buffer Manager initialized (iOS 26+)")
+      } else {
+        print("[MetalDitherer] Using legacy setBytes() for parameter passing (iOS 17-25)")
+      }
     } catch {
       print("Metal Init Error: \(error)")
       return nil
@@ -504,7 +405,7 @@ final class MetalDitherer {
     return device.makeTexture(descriptor: descriptor)
   }
 
-  private func createFallbackDepth(device: MTLDevice) -> MTLTexture? {
+  private static func createFallbackDepth(device: MTLDevice) -> MTLTexture? {
       let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: 1, height: 1, mipmapped: false)
       descriptor.usage = [.shaderRead]
       guard let texture = device.makeTexture(descriptor: descriptor) else { return nil }
@@ -557,7 +458,14 @@ final class MetalDitherer {
         depthBoost: 0.75,
         padding: 0
     )
-    encoder.setBytes(&preParams, length: MemoryLayout<PreprocessParams>.stride, index: 2)
+    
+    // v5.0.0: Use UniversalParameterManager for optimal parameter passing
+    parameterManager.setPreprocessParameters(
+        encoder: encoder,
+        function: metalLibrary.makeFunction(name: "preprocessKernel"),
+        params: preParams,
+        depthTexture: depthTexture
+    )
 
     dispatch(encoder: encoder, texture: inputTexture)
     encoder.endEncoding()
@@ -565,53 +473,11 @@ final class MetalDitherer {
     // --- STEP 2: MAIN EFFECT SELECTION ---
     // STRICT SEPARATION: Either ASCII OR Dither. Never both.
 
-    if settings.mainEffect == .ascii {
+    if settings.mainEffect == .dither {
         guard let encoder = commandBuffer.makeComputeCommandEncoder() else { return nil }
 
-        // Получаем атлас
-        guard let atlas = TextureResourceManager.shared.getASCIIAtlas(device: device) else {
-            encoder.endEncoding(); return nil
-        }
-
-        // Выходная текстура
-        guard let output = createEmptyTexture(width: targetWidth, height: targetHeight) else {
-            encoder.endEncoding(); return nil
-        }
-
-        // Use asciiPipeline (v4.7.1: removed legacy asciiArtPipeline reference)
-        encoder.setComputePipelineState(asciiPipeline)
-        encoder.setTexture(inputTexture, index: 0)
-        encoder.setTexture(output, index: 1)
-        encoder.setTexture(atlas, index: 2)
-
-        var params = ASCIIParams(
-            cellSize: UInt32(settings.asciiSettings.cellSize),
-            colorMode: settings.asciiSettings.colorMode ? 1 : 0,
-            inverted: settings.asciiSettings.inverted ? 1 : 0
-        )
-        encoder.setBytes(&params, length: MemoryLayout<ASCIIParams>.stride, index: 0)
-
-        // Thread group settings from asciiPipeline
-        let w = asciiPipeline.threadExecutionWidth
-        let h = asciiPipeline.maxTotalThreadsPerThreadgroup / w
-        let threadsPerGroup = MTLSize(width: w, height: h, depth: 1)
-        let threadsPerGrid = MTLSize(width: output.width, height: output.height, depth: 1)
-
-        encoder.dispatchThreads(threadsPerGrid, threadsPerThreadgroup: threadsPerGroup)
-        encoder.endEncoding()
-
-        // Копируем результат для следующего шага
-        let blit = commandBuffer.makeBlitCommandEncoder()
-        blit?.copy(from: output, to: inputTexture)
-        blit?.endEncoding()
-
-    } else if settings.mainEffect == .dither {
-        guard let encoder = commandBuffer.makeComputeCommandEncoder() else { return nil }
-
-        // FORCE LEGACY: V4 шейдеры могут быть "сырыми", используем проверенный legacy
-        // case .floydSteinberg: selectedPipeline = ditherPipeline // Legacy
-        // kernelMethodID = 3 // Error Diffusion
-        let pipeline = ditherPipeline // Всегда используем legacy для надежности
+        // v4.9.0: Use unified dithering pipeline from DitherEffect.swift
+        let pipeline = ditherPipeline
         encoder.setComputePipelineState(pipeline)
         encoder.setTexture(inputTexture, index: 0) // In/Out
 
@@ -619,16 +485,9 @@ final class MetalDitherer {
         let palette = settings.palette.colors
         let paletteBuffer = device.makeBuffer(bytes: palette, length: palette.count * MemoryLayout<SIMD3<Float>>.stride, options: [])
 
-        // Определяем метод дизеринга для legacy kernel
-        var kernelMethodID: UInt32 = 0
-        switch settings.ditherMethod {
-        case .bayer:
-            kernelMethodID = 0
-        case .none:
-            kernelMethodID = 3 // Default fallback
-        default:
-            kernelMethodID = 3 // Default fallback
-        }
+        // v4.8.1: Always use Bayer ordered dithering (method 0)
+        // DitherMethod enum is deprecated - all dithering uses DitherSettings from DitherEffect.swift
+        let kernelMethodID: UInt32 = 0
 
         var params = DitherParams(
             paletteCount: UInt32(palette.count),
@@ -640,8 +499,14 @@ final class MetalDitherer {
             padding: 0
         )
 
-        encoder.setBytes(&params, length: MemoryLayout<DitherParams>.stride, index: 2)
-        encoder.setBuffer(paletteBuffer, offset: 0, index: 1)
+        // v5.0.0: Use UniversalParameterManager for optimal parameter passing
+        parameterManager.setDitherParameters(
+            encoder: encoder,
+            function: metalLibrary.makeFunction(name: "ditherKernel"),
+            paletteBuffer: paletteBuffer!,
+            params: params,
+            depthTexture: nil
+        )
 
         let w = pipeline.threadExecutionWidth
         let h = pipeline.maxTotalThreadsPerThreadgroup / w
@@ -771,269 +636,55 @@ final class MetalDitherer {
     return inputTexture
   }
 
-  // MARK: - Bloom Processing
+  // MARK: - ASCII Processing REMOVED
+  // All ASCII processing is now handled by ASCIIEffect.swift via MetalDitherer extension
+  // The applyASCIIColor() method is provided by ASCIIEffect.swift extension
 
-  func processBloom(
-    inputTexture: MTLTexture,
-    bloomIntensity: Float,
-    bloomRadius: Float
-  ) -> MTLTexture? {
-    guard let commandBuffer = commandQueue.makeCommandBuffer() else { return nil }
-    guard let dstTexture = createEmptyTexture(width: inputTexture.width, height: inputTexture.height, format: inputTexture.pixelFormat) else { return nil }
-
-    guard let encoder = commandBuffer.makeComputeCommandEncoder() else { return nil }
-    encoder.setComputePipelineState(bloomPipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(dstTexture, index: 1)
-
-    var params = DitherParams(
-      paletteCount: 0,
-      threshold: bloomIntensity,
-      method: UInt32(bloomRadius),
-      useLuma: 0,
-      depthEnabled: 0,
-      depthBoost: 0,
-      padding: 0
-    )
-    encoder.setBytes(&params, length: MemoryLayout<DitherParams>.stride, index: 2)
-
-    dispatch(encoder: encoder, texture: inputTexture)
-    encoder.endEncoding()
-
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-
-    return dstTexture
-  }
-
-  // MARK: - ASCII Processing
-
-  func processASCII(
-    inputTexture: MTLTexture,
-    asciiMode: UInt32,
-    cellSize: Int,
-    colorMode: Bool
-  ) -> MTLTexture? {
-    guard asciiMode != 0 else { return inputTexture } // ASCII disabled
-
-    guard let commandBuffer = commandQueue.makeCommandBuffer() else { return nil }
-    guard let dstTexture = createEmptyTexture(width: inputTexture.width, height: inputTexture.height, format: inputTexture.pixelFormat) else { return nil }
-
-    guard let encoder = commandBuffer.makeComputeCommandEncoder() else { return nil }
-    encoder.setComputePipelineState(asciiPipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(dstTexture, index: 1)
-
-    var params = DitherParams(
-      paletteCount: asciiMode,
-      threshold: Float(cellSize),
-      method: colorMode ? 1 : 0,
-      useLuma: 0,
-      depthEnabled: 0,
-      depthBoost: 0,
-      padding: 0
-    )
-    encoder.setBytes(&params, length: MemoryLayout<DitherParams>.stride, index: 2)
-
-    dispatch(encoder: encoder, texture: inputTexture)
-    encoder.endEncoding()
-
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-
-    return dstTexture
-  }
-
-  // MARK: - Advanced Dithering
-
-  func processAdvancedDither(
-    inputTexture: MTLTexture,
-    palette: [SIMD3<Float>],
-    ditherMethod: UInt32,
-    threshold: Float
-  ) -> MTLTexture? {
-    guard let commandBuffer = commandQueue.makeCommandBuffer() else { return nil }
-
-    let paletteBuffer = device.makeBuffer(bytes: palette, length: palette.count * MemoryLayout<SIMD3<Float>>.stride, options: .storageModeShared)
-
-    guard let encoder = commandBuffer.makeComputeCommandEncoder() else { return nil }
-
-    // Выбираем нужный kernel в зависимости от метода дизеринга
-    let pipeline: MTLComputePipelineState
-    switch ditherMethod {
-    case 5: // Jarvis
-      pipeline = ditherJarvisPipeline
-    case 6: // Stucki
-      pipeline = ditherStuckiPipeline
-    case 8: // Sierra
-      pipeline = ditherSierraPipeline
-    default:
-      return nil
-    }
-
-    encoder.setComputePipelineState(pipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setBuffer(paletteBuffer, offset: 0, index: 1)
-
-    var params = DitherParams(
-      paletteCount: UInt32(palette.count),
-      threshold: threshold,
-      method: ditherMethod,
-      useLuma: 1,
-      depthEnabled: 0,
-      depthBoost: 0,
-      padding: 0
-    )
-    encoder.setBytes(&params, length: MemoryLayout<DitherParams>.stride, index: 2)
-
-    dispatch(encoder: encoder, texture: inputTexture)
-    encoder.endEncoding()
-
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-
-    return inputTexture
-  }
+  // MARK: - Advanced Dithering REMOVED
+  // Legacy processAdvancedDither() method removed - all dithering unified in DitherEffect.swift
+  // Use applyDither() method from DitherEffect.swift extension instead
   
   // MARK: - PHASE 3: New Public Methods
-  
-  /// Apply procedural CRT effect without external textures
-  /// - Parameters:
-  ///   - inputTexture: Source texture
-  ///   - intensity: Effect strength (0-1)
-  ///   - curvature: Barrel distortion amount (0-1)
-  /// - Returns: Processed texture with CRT effect
-  func applyCRTProcedural(to inputTexture: MTLTexture, intensity: Float, curvature: Float) -> MTLTexture? {
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      return nil
-    }
-    
-    // Create output texture matching input dimensions
-    let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: inputTexture.pixelFormat,
-      width: inputTexture.width,
-      height: inputTexture.height,
-      mipmapped: false
-    )
-    descriptor.usage = [.shaderRead, .shaderWrite]
-    guard let outputTexture = device.makeTexture(descriptor: descriptor) else {
-      return nil
-    }
-    
-    encoder.setComputePipelineState(crtProceduralPipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(outputTexture, index: 1)
-    
-    var intensityParam = intensity
-    var curvatureParam = curvature
-    encoder.setBytes(&intensityParam, length: MemoryLayout<Float>.size, index: 0)
-    encoder.setBytes(&curvatureParam, length: MemoryLayout<Float>.size, index: 1)
-    
-    dispatch(encoder: encoder, texture: outputTexture)
-    encoder.endEncoding()
-    
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-    
-    return outputTexture
-  }
-  
-  /// Apply ASCII effect with color preservation
-  /// - Parameters:
-  ///   - inputTexture: Source texture
-  ///   - settings: ASCII settings (style, cell size, color/invert)
-  /// - Returns: Processed texture with ASCII art effect
-  func applyASCIIColor(to inputTexture: MTLTexture, settings: ASCIISettings) -> MTLTexture? {
-    guard settings.style != .none else {
-      return inputTexture
-    }
-    // Get ASCII atlas from resource manager
-    guard let asciiAtlas = TextureResourceManager.shared.getASCIIAtlas(device: device) else {
-      print("[MetalDitherer] Failed to get ASCII atlas")
-      return nil
-    }
-    
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      return nil
-    }
-    
-    // Create output texture
-    let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: inputTexture.pixelFormat,
-      width: inputTexture.width,
-      height: inputTexture.height,
-      mipmapped: false
-    )
-    descriptor.usage = [.shaderRead, .shaderWrite]
-    guard let outputTexture = device.makeTexture(descriptor: descriptor) else {
-      return nil
-    }
-    
-    let pipeline = asciiArtV4Pipeline ?? asciiColorPipeline
-    encoder.setComputePipelineState(pipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    if asciiArtV4Pipeline != nil {
-      encoder.setTexture(outputTexture, index: 1)
-      encoder.setTexture(asciiAtlas, index: 2)
-    } else {
-      encoder.setTexture(asciiAtlas, index: 1)
-      encoder.setTexture(outputTexture, index: 2)
-    }
-    
-    let safeCellSize = UInt32(max(4, min(20, settings.cellSize)))
-    if asciiArtV4Pipeline != nil {
-      let atlasCols: UInt32 = 16
-      let glyphSize: UInt32 = 2048 / atlasCols
-      let glyphStyle: UInt32
-      switch settings.style {
-      case .standard: glyphStyle = 0
-      case .none: glyphStyle = 0
-      case .dense: glyphStyle = 1
-      case .minimal: glyphStyle = 2
-      }
-      var params = ASCIIParamsV4(
-        cellSize: safeCellSize,
-        glyphW: glyphSize,
-        glyphH: glyphSize,
-        atlasCols: atlasCols,
-        colorMode: settings.colorMode ? 1 : 0,
-        threshold: 0.5,
-        glyphStyle: glyphStyle,
-        invertLuma: settings.inverted ? 1 : 0,
-        width: Float(inputTexture.width),
-        height: Float(inputTexture.height)
-      )
-      encoder.setBytes(&params, length: MemoryLayout<ASCIIParamsV4>.stride, index: 0)
-    } else {
-      let levels = UInt32(max(2, settings.style.posterizeLevels))
-      var params = ASCIIColorParams(
-        cellSize: safeCellSize,
-        posterizeLevels: levels,
-        colorMode: settings.colorMode ? 1 : 0,
-        inverted: settings.inverted ? 1 : 0
-      )
-      encoder.setBytes(&params, length: MemoryLayout<ASCIIColorParams>.stride, index: 0)
-    }
-    
-    dispatch(encoder: encoder, texture: outputTexture)
-    encoder.endEncoding()
-    
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-    
-    return outputTexture
-  }
-  
-  /// Apply nearest neighbor upscaling for sharp dither effect
+
+  /// Apply high-quality upscaling with Metal FX (iOS 26+) or nearest neighbor fallback
+  /// v4.9.6: Now uses Metal FX for superior quality when available
   /// - Parameters:
   ///   - inputTexture: Downscaled texture
   ///   - scale: Upscale factor (e.g., 4.0 for 4x)
   ///   - targetWidth: Output width
   ///   - targetHeight: Output height
-  /// - Returns: Upscaled texture with sharp pixels
+  /// - Returns: Upscaled texture with enhanced quality (Metal FX) or sharp pixels (nearest neighbor)
   func applyDitherNearestUpscale(
+    to inputTexture: MTLTexture,
+    scale: Float,
+    targetWidth: Int,
+    targetHeight: Int
+  ) -> MTLTexture? {
+    
+    // v4.9.6: Try Metal FX upscaling first (iOS 26+)
+    if let upscaler = universalUpscaler {
+      if let upscaledTexture = upscaler.upscale(
+        texture: inputTexture,
+        scale: scale,
+        targetWidth: targetWidth,
+        targetHeight: targetHeight
+      ) {
+        return upscaledTexture
+      }
+    }
+    
+    // Fallback to legacy nearest neighbor if Metal FX unavailable
+    print("[MetalDitherer] Using legacy nearest neighbor upscaling")
+    return applyLegacyNearestUpscale(
+      to: inputTexture,
+      scale: scale,
+      targetWidth: targetWidth,
+      targetHeight: targetHeight
+    )
+  }
+  
+  /// Legacy nearest neighbor upscaling (pre-iOS 26 or fallback)
+  private func applyLegacyNearestUpscale(
     to inputTexture: MTLTexture,
     scale: Float,
     targetWidth: Int,
@@ -1052,6 +703,10 @@ final class MetalDitherer {
       mipmapped: false
     )
     descriptor.usage = [.shaderRead, .shaderWrite]
+    // iOS 26: Use memoryless storage for temporary textures
+    if #available(iOS 26.0, *) {
+      descriptor.storageMode = .memoryless
+    }
     guard let outputTexture = device.makeTexture(descriptor: descriptor) else {
       return nil
     }
@@ -1091,6 +746,10 @@ final class MetalDitherer {
       mipmapped: false
     )
     descriptor.usage = [.shaderRead, .shaderWrite]
+    // iOS 26: Use memoryless storage for temporary textures
+    if #available(iOS 26.0, *) {
+      descriptor.storageMode = .memoryless
+    }
     guard let outputTexture = device.makeTexture(descriptor: descriptor) else {
       return nil
     }
@@ -1113,119 +772,12 @@ final class MetalDitherer {
   
   // MARK: - v4.4.0: Professional Dithering System
   
-  /// Apply professional dithering with OKLab color space and multiple algorithms
-  /// - Parameters:
-  ///   - inputTexture: Source texture
-  ///   - paletteColors: Array of palette colors as SIMD3<Float>
-  ///   - ditherSettings: DitherSettings containing algorithm and parameters
-  ///   - forExport: If true, uses error diffusion algorithms; if false, uses fast ordered dithering
-  /// - Returns: Processed texture with professional dithering
-  func applyProfessionalDither(
-    to inputTexture: MTLTexture,
-    paletteColors: [SIMD3<Float>],
-    ditherSettings: DitherSettings,
-    forExport: Bool = false
-  ) -> MTLTexture? {
-    // Create palette texture (1D row of colors)
-    let paletteDescriptor = MTLTextureDescriptor()
-    paletteDescriptor.textureType = .type2D
-    paletteDescriptor.pixelFormat = .rgba32Float
-    paletteDescriptor.width = max(paletteColors.count, 1)
-    paletteDescriptor.height = 1
-    paletteDescriptor.usage = [.shaderRead]
-    
-    guard let paletteTexture = device.makeTexture(descriptor: paletteDescriptor) else {
-      return nil
-    }
-    
-    // Convert SIMD3<Float> to SIMD4<Float> for rgba32Float format
-    var paletteData = paletteColors.map { SIMD4<Float>($0.x, $0.y, $0.z, 1.0) }
-    let region = MTLRegionMake2D(0, 0, paletteColors.count, 1)
-    paletteTexture.replace(
-      region: region,
-      mipmapLevel: 0,
-      withBytes: &paletteData,
-      bytesPerRow: MemoryLayout<SIMD4<Float>>.stride * paletteColors.count
-    )
-    
-    // Create output texture
-    let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: inputTexture.pixelFormat,
-      width: inputTexture.width,
-      height: inputTexture.height,
-      mipmapped: false
-    )
-    outputDescriptor.usage = [.shaderRead, .shaderWrite]
-    guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
-      return nil
-    }
-    
-    // Select pipeline based on algorithm and preview/export mode
-    let pipeline: MTLComputePipelineState?
-    let useOrderedForPreview = ditherSettings.usePreviewMode && !forExport
-    
-    if useOrderedForPreview {
-      // Use Floyd-Steinberg for preview (fast approximation)
-      pipeline = ditherFloydSteinbergV4Pipeline
-    } else {
-      // Use appropriate error diffusion algorithm for export
-      switch ditherSettings.method {
-      case .bayer:
-        // Bayer uses Floyd-Steinberg V4 as fallback
-        pipeline = ditherFloydSteinbergV4Pipeline
-      case .none:
-        return inputTexture // No dithering
-      }
-    }
-    
-    guard let selectedPipeline = pipeline else {
-      print("[MetalDitherer] v4.4.0 dither pipeline not available, falling back to legacy")
-      return nil
-    }
-    
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      return nil
-    }
-    
-    encoder.setComputePipelineState(selectedPipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(outputTexture, index: 1)
-    encoder.setTexture(paletteTexture, index: 2)
-    
-    let rawThreshold = ditherSettings.threshold
-    let normalizedThreshold = rawThreshold <= 1.0 ? rawThreshold * 100.0 : rawThreshold
-    let clampedThreshold = max(0.0, min(100.0, normalizedThreshold))
-    var params = DitherAdvancedParamsV4(
-      threshold: Float(clampedThreshold),
-      ditherStrength: Float(ditherSettings.ditherStrength),
-      ditherMethod: UInt32(getDitherMethodIndex(ditherSettings.method)),
-      colorSpace: ditherSettings.colorSpace == .okLab ? 1 : 0,
-      paletteMode: ditherSettings.paletteMode == .gradientMap ? 1 : 0,
-      voidInversion: ditherSettings.voidInversion ? 1 : 0,
-      paletteCount: UInt32(paletteColors.count),
-      width: Float(inputTexture.width),
-      height: Float(inputTexture.height)
-    )
-    encoder.setBytes(&params, length: MemoryLayout<DitherAdvancedParamsV4>.stride, index: 0)
-    
-    dispatch(encoder: encoder, texture: outputTexture)
-    encoder.endEncoding()
-    
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-    
-    return outputTexture
-  }
-  
-  /// Helper to convert DitherMethod to shader index
-  private func getDitherMethodIndex(_ method: DitherMethod) -> Int {
-    switch method {
-    case .bayer: return 0
-    case .none: return 4
-    }
-  }
-  
+  // MARK: - v4.8.1: applyProfessionalDither() REMOVED
+  // Was deprecated - use applyDither(to:settings:isPreview:) from DitherEffect.swift instead
+
+  // MARK: - v4.8.1: getDitherMethodIndex() REMOVED
+  // Used deprecated DitherMethod enum
+
   // MARK: - v4.6.0: Professional Glitch Effects System
   
   /// Apply professional glitch effects (Block Displacement, Line Tearing, RGB Split, VHS)
@@ -1252,6 +804,10 @@ final class MetalDitherer {
       mipmapped: false
     )
     outputDescriptor.usage = [.shaderRead, .shaderWrite]
+    // iOS 26: Use memoryless storage for temporary textures
+    if #available(iOS 26.0, *) {
+      outputDescriptor.storageMode = .memoryless
+    }
     guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
       return nil
     }
@@ -1289,78 +845,6 @@ final class MetalDitherer {
     commandBuffer.waitUntilCompleted()
     
     return outputTexture
-  }
-  
-  // MARK: - v4.6.0: Professional CRT Effects System
-  
-  /// Apply professional CRT effects with multiple algorithm support
-  /// - Parameters:
-  ///   - inputTexture: Source texture
-  ///   - crtSettings: CRTEffectSettings containing algorithm and parameters
-  ///   - time: Animation time for noise/flicker effects
-  /// - Returns: Processed texture with CRT effects applied
-  func applyProfessionalCRT(
-    to inputTexture: MTLTexture,
-    crtSettings: CRTEffectSettings,
-    time: Float = 0.0
-  ) -> MTLTexture? {
-    guard let pipeline = crtProfessionalV4Pipeline else {
-      print("[MetalDitherer] v4.6.0 CRT pipeline not available")
-      return nil
-    }
-    
-    // Create output texture
-    let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: inputTexture.pixelFormat,
-      width: inputTexture.width,
-      height: inputTexture.height,
-      mipmapped: false
-    )
-    outputDescriptor.usage = [.shaderRead, .shaderWrite]
-    guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
-      return nil
-    }
-    
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      return nil
-    }
-    
-    encoder.setComputePipelineState(pipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(outputTexture, index: 1)
-    
-    var params = CRTParamsV4(
-      curvature: Float(crtSettings.curvature),
-      scanlines: Float(crtSettings.scanlines),
-      phosphorMask: Float(crtSettings.phosphorMask),
-      chromaBleed: Float(crtSettings.chromaBleed),
-      vignette: Float(crtSettings.vignette),
-      noise: Float(crtSettings.noise),
-      time: time,
-      algorithm: UInt32(getCRTAlgorithmIndex(crtSettings.algorithm)),
-      width: Float(inputTexture.width),
-      height: Float(inputTexture.height)
-    )
-    encoder.setBytes(&params, length: MemoryLayout<CRTParamsV4>.stride, index: 0)
-    
-    dispatch(encoder: encoder, texture: outputTexture)
-    encoder.endEncoding()
-    
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-    
-    return outputTexture
-  }
-  
-  /// Helper to convert CRTAlgorithm to shader index
-  /// 0 = CRT Royale (accurate phosphor simulation)
-  /// 1 = Mega Bezel (full CRT experience with reflections)
-  private func getCRTAlgorithmIndex(_ algorithm: CRTEffectSettings.CRTAlgorithm) -> Int {
-    switch algorithm {
-    case .royale: return 0
-    case .megaBezel: return 1
-    }
   }
   
   // MARK: - v4.6.0: Luma Breathing Effect
@@ -1423,88 +907,6 @@ final class MetalDitherer {
     return outputTexture
   }
   
-  // MARK: - v4.6.0: Combined Glitch + CRT Pipeline
-
-  /// Apply combined glitch and CRT effects in single pass (performance optimized)
-  /// - Parameters:
-  ///   - inputTexture: Source texture
-  ///   - glitchSettings: GlitchSettings for distortion effects
-  ///   - crtSettings: CRTEffectSettings for CRT simulation
-  ///   - time: Animation time
-  /// - Returns: Processed texture with both effects
-  func applyGlitchAndCRT(
-    to inputTexture: MTLTexture,
-    glitchSettings: GlitchSettings,
-    crtSettings: CRTEffectSettings,
-    time: Float = 0.0
-  ) -> MTLTexture? {
-    guard let pipeline = glitchCRTCombinedV4Pipeline else {
-      print("[MetalDitherer] v4.6.0 combined glitch+CRT pipeline not available, using fallback")
-      // Fallback: Apply separately
-      if let glitchResult = applyProfessionalGlitch(to: inputTexture, glitchSettings: glitchSettings, time: time) {
-        return applyProfessionalCRT(to: glitchResult, crtSettings: crtSettings, time: time)
-      }
-      return nil
-    }
-
-    // Create output texture
-    let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: inputTexture.pixelFormat,
-      width: inputTexture.width,
-      height: inputTexture.height,
-      mipmapped: false
-    )
-    outputDescriptor.usage = [.shaderRead, .shaderWrite]
-    guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
-      return nil
-    }
-
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      return nil
-    }
-
-    encoder.setComputePipelineState(pipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(outputTexture, index: 1)
-
-    var glitchParams = GlitchParamsV4(
-      intensity: Float(glitchSettings.intensity),
-      blockDisplacement: Float(glitchSettings.blockDisplacement),
-      lineTearing: Float(glitchSettings.lineTearing),
-      rgbSplit: Float(glitchSettings.rgbSplit),
-      vhsEffect: Float(glitchSettings.vhsEffect),
-      time: time,
-      gridSize: UInt32(glitchSettings.gridSize),
-      frequency: UInt32(glitchSettings.frequency),
-      width: Float(inputTexture.width),
-      height: Float(inputTexture.height)
-    )
-    encoder.setBytes(&glitchParams, length: MemoryLayout<GlitchParamsV4>.stride, index: 0)
-
-    var crtParams = CRTParamsV4(
-      curvature: Float(crtSettings.curvature),
-      scanlines: Float(crtSettings.scanlines),
-      phosphorMask: Float(crtSettings.phosphorMask),
-      chromaBleed: Float(crtSettings.chromaBleed),
-      vignette: Float(crtSettings.vignette),
-      noise: Float(crtSettings.noise),
-      time: time,
-      algorithm: UInt32(getCRTAlgorithmIndex(crtSettings.algorithm)),
-      width: Float(inputTexture.width),
-      height: Float(inputTexture.height)
-    )
-    encoder.setBytes(&crtParams, length: MemoryLayout<CRTParamsV4>.stride, index: 1)
-
-    dispatch(encoder: encoder, texture: outputTexture)
-    encoder.endEncoding()
-
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-
-    return outputTexture
-  }
-
   // MARK: - v4.7.0: Plasma Generator
 
   /// Generate procedural plasma effect texture
@@ -1908,137 +1310,51 @@ final class MetalDitherer {
     return outputTexture
   }
 
-  // MARK: - v4.7.1: Bayer Ordered Dithering
-
-  /// Apply Bayer matrix ordered dithering with palette quantization
-  /// - Parameters:
-  ///   - inputTexture: Source texture to dither
-  ///   - settings: BayerDitherSettings containing parameters
-  ///   - isPreview: If true, uses faster preview kernel
-  /// - Returns: Processed texture with Bayer dithering applied
-  func applyBayerDithering(
-    to inputTexture: MTLTexture,
-    settings: BayerDitherSettings,
-    isPreview: Bool = false
-  ) -> MTLTexture? {
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-      return nil
-    }
-
-    // Create intermediate texture for dithering step
-    let intermediateDescriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: inputTexture.pixelFormat,
-      width: inputTexture.width,
-      height: inputTexture.height,
-      mipmapped: false
-    )
-    intermediateDescriptor.usage = [.shaderRead, .shaderWrite]
-    guard let intermediateTexture = device.makeTexture(descriptor: intermediateDescriptor) else {
-      return nil
-    }
-
-    // Step 1: Apply Bayer ordered dithering
-    let ditherPipeline = isPreview ? bayerDitherPreviewPipeline : bayerDitherPipeline
-    guard let selectedDitherPipeline = ditherPipeline else {
-      print("[MetalDitherer] v4.7.1 Bayer dither pipeline not available")
-      return nil
-    }
-
-    encoder.setComputePipelineState(selectedDitherPipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(intermediateTexture, index: 1)
-
-    var ditherParams = BayerDitherParams(
-      ditherStrength: settings.strength,
-      saturationBoost: settings.saturationBoost,
-      blurRadius: settings.blurRadius,
-      matrixSize: settings.matrixSize
-    )
-    encoder.setBytes(&ditherParams, length: MemoryLayout<BayerDitherParams>.stride, index: 0)
-
-    dispatch(encoder: encoder, texture: intermediateTexture)
-    encoder.endEncoding()
-
-    // Step 2: Apply palette quantization (skip for preview)
-    if !isPreview {
-      guard let quantEncoder = commandBuffer.makeComputeCommandEncoder() else {
-        return nil
-      }
-
-      // Create final output texture
-      let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
-        pixelFormat: inputTexture.pixelFormat,
-        width: inputTexture.width,
-        height: inputTexture.height,
-        mipmapped: false
-      )
-      outputDescriptor.usage = [.shaderRead, .shaderWrite]
-      guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
-        return nil
-      }
-
-      guard let paletteQuantPipeline = paletteQuantizationPipeline else {
-        print("[MetalDitherer] v4.7.1 Palette quantization pipeline not available")
-        return nil
-      }
-
-      quantEncoder.setComputePipelineState(paletteQuantPipeline)
-      quantEncoder.setTexture(intermediateTexture, index: 0)
-      quantEncoder.setTexture(outputTexture, index: 1)
-
-      // Create palette buffer
-      let paletteColors = settings.palette.colors
-      let paletteBuffer = device.makeBuffer(bytes: paletteColors, length: paletteColors.count * MemoryLayout<SIMD4<Float>>.stride, options: .storageModeShared)
-
-      quantEncoder.setBuffer(paletteBuffer, offset: 0, index: 0)
-
-      var quantParams = PaletteQuantizationParams(paletteSize: UInt32(paletteColors.count))
-      quantEncoder.setBytes(&quantParams, length: MemoryLayout<PaletteQuantizationParams>.stride, index: 1)
-
-      dispatch(encoder: quantEncoder, texture: outputTexture)
-      quantEncoder.endEncoding()
-
-      commandBuffer.commit()
-      commandBuffer.waitUntilCompleted()
-
-      return outputTexture
-    } else {
-      // For preview, return intermediate result
-      commandBuffer.commit()
-      commandBuffer.waitUntilCompleted()
-
-      return intermediateTexture
-    }
-  }
+  // MARK: - v4.8.1: applyBayerDithering() REMOVED
+  // Duplicate of applyDither() in DitherEffect.swift - use that instead
 
   // MARK: - Advanced Bloom Pipeline (Multi-pass)
 
-func applyAdvancedBloom(
+  private func clampBloomSettings(_ settings: BloomSettings) -> BloomSettings {
+    BloomSettings(
+      isEnabled: settings.isEnabled,
+      threshold: min(0.98, max(0.0, settings.threshold)),
+      intensity: min(3.0, max(0.0, settings.intensity)),
+      blurRadius: min(50.0, max(0.5, settings.blurRadius)),
+      blendAmount: min(1.0, max(0.0, settings.blendAmount))
+    )
+  }
+
+  func applyAdvancedBloom(
     to inputTexture: MTLTexture,
     settings: BloomSettings,
-    isPreview: Bool = false,
     commandBuffer: MTLCommandBuffer? = nil
-) -> MTLTexture? {
+  ) -> MTLTexture? {
 
+    #if DEBUG
     // ===== ДИАГНОСТИКА =====
     print("╔════════════════════════════════════════╗")
     print("║       BLOOM DEBUG                      ║")
     print("╠════════════════════════════════════════╣")
     print("║ isEnabled: \(settings.isEnabled)")
-    print("║ threshold: \(settings.threshold)")
-    print("║ intensity: \(settings.intensity)")
-    print("║ blurRadius: \(settings.blurRadius)")
-    print("║ blendAmount: \(settings.blendAmount)")
-    print("║ isPreview: \(isPreview)")
     print("║ texture: \(inputTexture.width)x\(inputTexture.height)")
     print("╠════════════════════════════════════════╣")
+    #endif
 
     guard settings.isEnabled else {
-        print("║ ❌ SKIPPED: isEnabled = false")
-        print("╚════════════════════════════════════════╝")
-        return inputTexture
+      #if DEBUG
+      print("║ ❌ SKIPPED: isEnabled = false")
+      print("╚════════════════════════════════════════╝")
+      #endif
+      return inputTexture
     }
+
+    let effectiveSettings = clampBloomSettings(settings)
+    #if DEBUG
+    print("║ threshold: \(effectiveSettings.threshold)")
+    print("║ intensity: \(effectiveSettings.intensity)")
+    print("║ blurRadius: \(effectiveSettings.blurRadius)")
+    print("║ blendAmount: \(effectiveSettings.blendAmount)")
 
     // Проверка пайплайнов
     print("║ Pipelines:")
@@ -2046,28 +1362,33 @@ func applyAdvancedBloom(
     print("║   hBlur:     \(bloomHorizontalBlurPipeline != nil ? "✅" : "❌ NIL")")
     print("║   vBlur:     \(bloomVerticalBlurPipeline != nil ? "✅" : "❌ NIL")")
     print("║   composite: \(bloomCompositePipeline != nil ? "✅" : "❌ NIL")")
-    print("║   preview:   \(bloomPreviewPipeline != nil ? "✅" : "❌ NIL")")
+    #endif
 
     guard validateBloomPipelinesAvailable() else {
-        print("║ ❌ FAILED: Pipelines not available")
-        print("╚════════════════════════════════════════╝")
-        return inputTexture
+      #if DEBUG
+      print("║ ❌ FAILED: Pipelines not available")
+      print("╚════════════════════════════════════════╝")
+      #endif
+      return inputTexture
     }
 
+    #if DEBUG
     print("║ ✅ Pipelines OK, processing...")
-    print("║ Mode: \(isPreview ? "PREVIEW (single-pass)" : "FULL (multi-pass)")")
+    #endif
 
-    let result = applyAdvancedBloomMetal(to: inputTexture, settings: settings, isPreview: isPreview, commandBuffer: commandBuffer)
+    let result = applyAdvancedBloomMetal(to: inputTexture, settings: effectiveSettings, commandBuffer: commandBuffer)
 
+    #if DEBUG
     if let result = result {
-        print("║ ✅ SUCCESS: \(result.width)x\(result.height)")
+      print("║ ✅ SUCCESS: \(result.width)x\(result.height)")
     } else {
-        print("║ ❌ FAILED: Result is nil")
+      print("║ ❌ FAILED: Result is nil")
     }
     print("╚════════════════════════════════════════╝")
+    #endif
 
     return result
-}
+  }
 
   /// Validate that all required bloom pipelines are available
   /// - Returns: True if all pipelines are ready, false otherwise
@@ -2094,82 +1415,20 @@ func applyAdvancedBloom(
   private func applyAdvancedBloomMetal(
     to inputTexture: MTLTexture,
     settings: BloomSettings,
-    isPreview: Bool,
     commandBuffer: MTLCommandBuffer?
   ) -> MTLTexture? {
-    if isPreview {
-      // Use simplified preview kernel for real-time UI updates
-      return applyBloomPreview(to: inputTexture, settings: settings)
-    } else {
-      // Use full multi-pass pipeline for export/final processing
-      return applyMultiPassBloom(to: inputTexture, settings: settings, commandBuffer: commandBuffer)
-    }
+    // Use full multi-pass pipeline for both preview and export to avoid directional blur artifacts
+    return applyMultiPassBloom(to: inputTexture, settings: settings, commandBuffer: commandBuffer)
   }
 
-private func applyBloomPreview(to inputTexture: MTLTexture, settings: BloomSettings) -> MTLTexture? {
-    print("[BloomPreview] Starting...")
-
-    guard let pipeline = bloomPreviewPipeline else {
-        print("[BloomPreview] ⚠️ No preview pipeline, falling back to multi-pass")
-        return applyMultiPassBloom(to: inputTexture, settings: settings)
-    }
-
-    print("[BloomPreview] Creating output texture...")
-
-    let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
-        pixelFormat: inputTexture.pixelFormat,
-        width: inputTexture.width,
-        height: inputTexture.height,
-        mipmapped: false
-    )
-    outputDescriptor.usage = [.shaderRead, .shaderWrite]
-
-    guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
-        print("[BloomPreview] ❌ Failed to create output texture")
-        return nil
-    }
-
-    guard let commandBuffer = commandQueue.makeCommandBuffer(),
-          let encoder = commandBuffer.makeComputeCommandEncoder() else {
-        print("[BloomPreview] ❌ Failed to create command buffer/encoder")
-        return nil
-    }
-
-    encoder.setComputePipelineState(pipeline)
-    encoder.setTexture(inputTexture, index: 0)
-    encoder.setTexture(outputTexture, index: 1)
-
-    var threshold = settings.threshold
-    var intensity = settings.intensity
-    var blurRadius = settings.blurRadius
-
-    print("[BloomPreview] Parameters: threshold=\(threshold), intensity=\(intensity), blurRadius=\(blurRadius)")
-
-    encoder.setBytes(&threshold, length: MemoryLayout<Float>.size, index: 0)
-    encoder.setBytes(&intensity, length: MemoryLayout<Float>.size, index: 1)
-    encoder.setBytes(&blurRadius, length: MemoryLayout<Float>.size, index: 2)
-
-    dispatch(encoder: encoder, texture: outputTexture)
-    encoder.endEncoding()
-
-    commandBuffer.commit()
-    commandBuffer.waitUntilCompleted()
-
-    if let error = commandBuffer.error {
-        print("[BloomPreview] ❌ Command buffer error: \(error)")
-        return nil
-    }
-
-    print("[BloomPreview] ✅ Complete")
-    return outputTexture
-}
-
-private func applyMultiPassBloom(
+  private func applyMultiPassBloom(
     to inputTexture: MTLTexture,
     settings: BloomSettings,
     commandBuffer: MTLCommandBuffer? = nil
 ) -> MTLTexture? {
+    #if DEBUG
     print("[MultiPassBloom] Starting 4-pass bloom...")
+    #endif
 
     let width = inputTexture.width
     let height = inputTexture.height
@@ -2186,18 +1445,24 @@ private func applyMultiPassBloom(
           let horizontalBlurTexture = device.makeTexture(descriptor: tempDescriptor),
           let verticalBlurTexture = device.makeTexture(descriptor: tempDescriptor),
           let outputTexture = device.makeTexture(descriptor: tempDescriptor) else {
+        #if DEBUG
         print("[MultiPassBloom] ❌ Failed to create textures")
+        #endif
         return nil
     }
 
     let localCommandBuffer = commandBuffer ?? commandQueue.makeCommandBuffer()
 
     guard let cmdBuffer = localCommandBuffer else {
+        #if DEBUG
         print("[MultiPassBloom] ❌ Failed to create command buffer")
+        #endif
         return nil
     }
 
+    #if DEBUG
     print("[MultiPassBloom] Pass 1: Threshold...")
+    #endif
     applyBloomThreshold(
         inputTexture: inputTexture,
         outputTexture: thresholdTexture,
@@ -2205,7 +1470,9 @@ private func applyMultiPassBloom(
         commandBuffer: cmdBuffer
     )
 
+    #if DEBUG
     print("[MultiPassBloom] Pass 2: Horizontal blur...")
+    #endif
     applyBloomHorizontalBlur(
         inputTexture: thresholdTexture,
         outputTexture: horizontalBlurTexture,
@@ -2213,7 +1480,9 @@ private func applyMultiPassBloom(
         commandBuffer: cmdBuffer
     )
 
+    #if DEBUG
     print("[MultiPassBloom] Pass 3: Vertical blur...")
+    #endif
     applyBloomVerticalBlur(
         inputTexture: horizontalBlurTexture,
         outputTexture: verticalBlurTexture,
@@ -2221,7 +1490,9 @@ private func applyMultiPassBloom(
         commandBuffer: cmdBuffer
     )
 
+    #if DEBUG
     print("[MultiPassBloom] Pass 4: Composite...")
+    #endif
     applyBloomComposite(
         originalTexture: inputTexture,
         bloomTexture: verticalBlurTexture,
@@ -2235,14 +1506,18 @@ private func applyMultiPassBloom(
         cmdBuffer.waitUntilCompleted()
 
         if let error = cmdBuffer.error {
+            #if DEBUG
             print("[MultiPassBloom] ❌ Error: \(error)")
+            #endif
             return nil
         }
     }
 
+    #if DEBUG
     print("[MultiPassBloom] ✅ Complete")
+    #endif
     return outputTexture
-}
+  }
 
   /// Bloom Pass 1: Extract bright pixels above threshold
   private func applyBloomThreshold(
@@ -2261,10 +1536,8 @@ private func applyMultiPassBloom(
     encoder.setTexture(outputTexture, index: 1)
 
     var threshold = settings.threshold
-    var intensity = settings.intensity
 
     encoder.setBytes(&threshold, length: MemoryLayout<Float>.size, index: 0)
-    encoder.setBytes(&intensity, length: MemoryLayout<Float>.size, index: 1)
 
     dispatch(encoder: encoder, texture: outputTexture)
     encoder.endEncoding()
@@ -2344,29 +1617,25 @@ private func applyMultiPassBloom(
     encoder.setTexture(bloomTexture, index: 1)
     encoder.setTexture(outputTexture, index: 2)
 
+    var intensity = settings.intensity
     var blendAmount = settings.blendAmount
-    encoder.setBytes(&blendAmount, length: MemoryLayout<Float>.size, index: 0)
+    encoder.setBytes(&intensity, length: MemoryLayout<Float>.size, index: 0)
+    encoder.setBytes(&blendAmount, length: MemoryLayout<Float>.size, index: 1)
 
     dispatch(encoder: encoder, texture: outputTexture)
     encoder.endEncoding()
   }
 
-  // MARK: - Phosphor Mask (CRT Royale)
+  // MARK: - Scanlines
 
-  /// Apply CRT phosphor mask (aperture grille) effect
-  /// - Parameters:
-  ///   - inputTexture: Source texture
-  ///   - settings: PhosphorMaskSettings containing intensity and frequency
-  /// - Returns: Processed texture with phosphor mask applied
-  func applyPhosphorMask(
+  func applyScanlines(
     to inputTexture: MTLTexture,
-    settings: PhosphorMaskSettings
+    settings: PostEffects.ScanlinesSettings
   ) -> MTLTexture? {
-    guard settings.isEnabled, let pipeline = phosphorMaskPipeline else {
+    guard settings.isEnabled, let pipeline = scanlinesPipeline else {
       return inputTexture
     }
 
-    // Create output texture
     let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
       pixelFormat: inputTexture.pixelFormat,
       width: inputTexture.width,
@@ -2387,11 +1656,11 @@ private func applyMultiPassBloom(
     encoder.setTexture(inputTexture, index: 0)
     encoder.setTexture(outputTexture, index: 1)
 
-    var maskIntensity = settings.intensity
-    var maskFrequency = settings.frequency
-
-    encoder.setBytes(&maskIntensity, length: MemoryLayout<Float>.size, index: 0)
-    encoder.setBytes(&maskFrequency, length: MemoryLayout<Float>.size, index: 1)
+    var params = ScanlinesParams(
+      lineSize: max(0.3, settings.lineSize),
+      darkness: min(1.0, max(0.0, settings.darkness))
+    )
+    encoder.setBytes(&params, length: MemoryLayout<ScanlinesParams>.stride, index: 0)
 
     dispatch(encoder: encoder, texture: outputTexture)
     encoder.endEncoding()
@@ -2402,6 +1671,273 @@ private func applyMultiPassBloom(
     return outputTexture
   }
 
+  // MARK: - Dungeon Shader Pass (Shader Effects Tab)
+
+  func applyDungeonShaderEffects(
+    to inputTexture: MTLTexture,
+    settings: ProcessingSettings
+  ) -> MTLTexture? {
+    guard ensureDungeonResources(pixelFormat: inputTexture.pixelFormat, palette: settings.palette) else {
+      return nil
+    }
+    guard let dungeonPipeline,
+          let dungeonSampler,
+          let dungeonVertexBuffer,
+          let dungeonBayerTexture,
+          let dungeonPaletteLUT else {
+      return nil
+    }
+
+    let outputDescriptor = MTLTextureDescriptor.texture2DDescriptor(
+      pixelFormat: inputTexture.pixelFormat,
+      width: inputTexture.width,
+      height: inputTexture.height,
+      mipmapped: false
+    )
+    outputDescriptor.usage = [.renderTarget, .shaderRead, .shaderWrite]
+    guard let outputTexture = device.makeTexture(descriptor: outputDescriptor) else {
+      return nil
+    }
+
+    var shaderSettings = ShaderSettingsBuffer()
+    shaderSettings.update(
+      settings: settings,
+      resolution: CGSize(width: inputTexture.width, height: inputTexture.height),
+      time: settings.exportTime ?? 0,
+      supportsAdvancedFeatures: capabilities.supportsModernFeatures || capabilities.isSimulator,
+      effectDepthLimit: 0
+    )
+
+    guard let settingsBuffer = device.makeBuffer(
+      bytes: shaderSettings.values,
+      length: shaderSettings.values.count * MemoryLayout<Float>.size,
+      options: [.storageModeShared]
+    ) else {
+      return nil
+    }
+
+    let renderPass = MTLRenderPassDescriptor()
+    renderPass.colorAttachments[0].texture = outputTexture
+    renderPass.colorAttachments[0].loadAction = .clear
+    renderPass.colorAttachments[0].storeAction = .store
+    renderPass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1)
+
+    guard let commandBuffer = commandQueue.makeCommandBuffer(),
+          let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: renderPass) else {
+      return nil
+    }
+
+    encoder.setRenderPipelineState(dungeonPipeline)
+    encoder.setVertexBuffer(dungeonVertexBuffer, offset: 0, index: 0)
+    encoder.setFragmentTexture(inputTexture, index: 0)
+    encoder.setFragmentTexture(dungeonBayerTexture, index: 1)
+    encoder.setFragmentTexture(dungeonPaletteLUT, index: 2)
+    encoder.setFragmentBuffer(settingsBuffer, offset: 0, index: 0)
+    encoder.setFragmentSamplerState(dungeonSampler, index: 0)
+    encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+    encoder.endEncoding()
+
+    commandBuffer.commit()
+    commandBuffer.waitUntilCompleted()
+    return outputTexture
+  }
+
+  private func ensureDungeonResources(pixelFormat: MTLPixelFormat, palette: Palette) -> Bool {
+    if dungeonPipeline == nil || dungeonPipelinePixelFormat != pixelFormat {
+      guard let vertexFunction = metalLibrary.makeFunction(name: "dungeonVertex"),
+            let fragmentFunction = metalLibrary.makeFunction(name: "dungeonFragment") else {
+        print("[MetalDitherer] Failed to find dungeon shader functions")
+        return false
+      }
+
+      let vertexDescriptor = MTLVertexDescriptor()
+      vertexDescriptor.attributes[0].format = .float2
+      vertexDescriptor.attributes[0].offset = 0
+      vertexDescriptor.attributes[0].bufferIndex = 0
+      vertexDescriptor.attributes[1].format = .float2
+      vertexDescriptor.attributes[1].offset = MemoryLayout<Float>.size * 2
+      vertexDescriptor.attributes[1].bufferIndex = 0
+      vertexDescriptor.layouts[0].stride = MemoryLayout<Float>.size * 4
+
+      let pipelineDescriptor = MTLRenderPipelineDescriptor()
+      pipelineDescriptor.vertexFunction = vertexFunction
+      pipelineDescriptor.fragmentFunction = fragmentFunction
+      pipelineDescriptor.vertexDescriptor = vertexDescriptor
+      pipelineDescriptor.colorAttachments[0].pixelFormat = pixelFormat
+
+      do {
+        dungeonPipeline = try device.makeRenderPipelineState(descriptor: pipelineDescriptor)
+        dungeonPipelinePixelFormat = pixelFormat
+      } catch {
+        print("[MetalDitherer] Failed to build dungeon pipeline: \(error)")
+        return false
+      }
+    }
+
+    if dungeonSampler == nil {
+      let samplerDescriptor = MTLSamplerDescriptor()
+      samplerDescriptor.minFilter = .linear
+      samplerDescriptor.magFilter = .linear
+      samplerDescriptor.sAddressMode = .clampToEdge
+      samplerDescriptor.tAddressMode = .clampToEdge
+      samplerDescriptor.rAddressMode = .clampToEdge
+      dungeonSampler = device.makeSamplerState(descriptor: samplerDescriptor)
+    }
+
+    if dungeonVertexBuffer == nil {
+      let vertexData: [Float] = [
+        -1, -1, 0, 0,
+         1, -1, 1, 0,
+        -1,  1, 0, 1,
+        -1,  1, 0, 1,
+         1, -1, 1, 0,
+         1,  1, 1, 1
+      ]
+      dungeonVertexBuffer = device.makeBuffer(
+        bytes: vertexData,
+        length: vertexData.count * MemoryLayout<Float>.size,
+        options: [.storageModeShared]
+      )
+    }
+
+    if dungeonBayerTexture == nil {
+      dungeonBayerTexture = Self.makeBayerTexture(device: device, commandQueue: commandQueue)
+    }
+
+    if dungeonPalettePipeline == nil {
+      dungeonPalettePipeline = Self.compileKernel(library: metalLibrary, functionName: "buildPaletteLUT")
+    }
+
+    guard dungeonSampler != nil,
+          dungeonVertexBuffer != nil,
+          dungeonBayerTexture != nil,
+          dungeonPalettePipeline != nil else {
+      return false
+    }
+
+    return updateDungeonPaletteLUTIfNeeded(palette: palette)
+  }
+
+  private func updateDungeonPaletteLUTIfNeeded(palette: Palette) -> Bool {
+    guard let dungeonPalettePipeline else { return false }
+
+    if dungeonPaletteLUT == nil ||
+        dungeonPaletteName != palette.name ||
+        dungeonPaletteColorCount != palette.hexColors.count {
+      if let result = Self.makePaletteLUT(
+        device: device,
+        commandQueue: commandQueue,
+        pipeline: dungeonPalettePipeline,
+        palette: palette,
+        size: 16
+      ) {
+        dungeonPaletteLUT = result.texture
+        dungeonPaletteName = palette.name
+        dungeonPaletteColorCount = palette.hexColors.count
+      } else {
+        return false
+      }
+    }
+
+    return dungeonPaletteLUT != nil
+  }
+
+  private static func makeBayerTexture(device: MTLDevice, commandQueue: MTLCommandQueue) -> MTLTexture? {
+    let matrix: [UInt8] = [
+      0, 32, 8, 40, 2, 34, 10, 42,
+      48, 16, 56, 24, 50, 18, 58, 26,
+      12, 44, 4, 36, 14, 46, 6, 38,
+      60, 28, 52, 20, 62, 30, 54, 22,
+      3, 35, 11, 43, 1, 33, 9, 41,
+      51, 19, 59, 27, 49, 17, 57, 25,
+      15, 47, 7, 39, 13, 45, 5, 37,
+      63, 31, 55, 23, 61, 29, 53, 21
+    ]
+    let bytes = matrix.map { UInt8((Float($0) / 64.0) * 255.0) }
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+      pixelFormat: .r8Unorm,
+      width: 8,
+      height: 8,
+      mipmapped: false
+    )
+    descriptor.usage = [.shaderRead]
+    guard let texture = device.makeTexture(descriptor: descriptor) else {
+      return nil
+    }
+    bytes.withUnsafeBytes { rawBuffer in
+      let region = MTLRegionMake2D(0, 0, 8, 8)
+      texture.replace(
+        region: region,
+        mipmapLevel: 0,
+        withBytes: rawBuffer.baseAddress!,
+        bytesPerRow: 8
+      )
+    }
+    ProgressiveTextureLoader.optimizeForGPUAccess(texture: texture, commandQueue: commandQueue)
+    return texture
+  }
+
+  private static func makePaletteLUT(
+    device: MTLDevice,
+    commandQueue: MTLCommandQueue,
+    pipeline: MTLComputePipelineState,
+    palette: Palette,
+    size: Int
+  ) -> SharedTextureResult? {
+    let descriptor = MTLTextureDescriptor()
+    descriptor.textureType = .type3D
+    descriptor.pixelFormat = .rgba8Unorm
+    descriptor.width = size
+    descriptor.height = size
+    descriptor.depth = size
+    descriptor.mipmapLevelCount = 1
+    descriptor.usage = [.shaderRead, .shaderWrite]
+    guard let result = MetalSharedTexture.makeTexture(device: device, descriptor: descriptor) else {
+      return nil
+    }
+
+    var colors = palette.colors
+    if colors.isEmpty {
+      colors = [SIMD3<Float>(0, 0, 0)]
+    }
+    let paletteBuffer = device.makeBuffer(
+      bytes: colors,
+      length: MemoryLayout<SIMD3<Float>>.stride * colors.count,
+      options: [.storageModeShared]
+    )
+    var paletteCount = UInt32(palette.colors.count)
+    let countBuffer = device.makeBuffer(
+      bytes: &paletteCount,
+      length: MemoryLayout<UInt32>.stride,
+      options: [.storageModeShared]
+    )
+    guard let paletteBuffer,
+          let countBuffer,
+          let commandBuffer = commandQueue.makeCommandBuffer(),
+          let encoder = commandBuffer.makeComputeCommandEncoder() else {
+      return nil
+    }
+
+    encoder.setComputePipelineState(pipeline)
+    encoder.setTexture(result.texture, index: 0)
+    encoder.setBuffer(paletteBuffer, offset: 0, index: 0)
+    encoder.setBuffer(countBuffer, offset: 0, index: 1)
+
+    let tgWidth = min(pipeline.threadExecutionWidth, 8)
+    let tgHeight = 4
+    let tgDepth = 4
+    let threadsPerThreadgroup = MTLSize(width: tgWidth, height: tgHeight, depth: tgDepth)
+    let threadgroups = MTLSize(
+      width: (size + tgWidth - 1) / tgWidth,
+      height: (size + tgHeight - 1) / tgHeight,
+      depth: (size + tgDepth - 1) / tgDepth
+    )
+    encoder.dispatchThreadgroups(threadgroups, threadsPerThreadgroup: threadsPerThreadgroup)
+    encoder.endEncoding()
+    commandBuffer.commit()
+    commandBuffer.waitUntilCompleted()
+    return result
+  }
 
 
 

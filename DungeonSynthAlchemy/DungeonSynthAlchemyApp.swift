@@ -27,7 +27,10 @@ struct DungeonSynthAlchemyApp: App {
     let storeURL = applicationSupportURL.appendingPathComponent("default.store")
     
     // Try to remove the store if it exists (it will be recreated if needed)
-    try? fileManager.removeItem(at: storeURL)
+    let result = Result { try fileManager.removeItem(at: storeURL) }
+    if case .failure(let error) = result {
+      print("[App] Failed to remove incompatible store: \(error)")
+    }
   }
   
   /// Применяет выбранную тему (2025: поддержка темной/светлой/авто)

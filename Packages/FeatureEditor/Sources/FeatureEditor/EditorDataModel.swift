@@ -20,6 +20,14 @@ public final class EditorDataModel {
         set { settings = newValue }
     }
 
+    public var bloomSettings: BloomSettings {
+        get { settings.postEffects.bloom }
+        set {
+            settings.postEffects.bloom = newValue
+            scheduleProcessing()
+        }
+    }
+
     // MARK: - Private State
     private var processor: ImageProcessor?
     private var processingTask: Task<Void, Never>?
@@ -36,13 +44,15 @@ public final class EditorDataModel {
         scheduleProcessing()
     }
 
+    // v4.8.0: Unified dithering - all uses Bayer ordered dithering
     public func setDitherStyle(_ style: DitherMethod) {
-        settings = settings.with(\.ditherSettings, settings.ditherSettings.with(\.method, style))
+        // Style selection is no longer needed - all dithering uses Bayer
         scheduleProcessing()
     }
 
+    // v4.8.0: Updated to use strength instead of threshold
     public func setDitherPointSize(_ size: Float) {
-        settings = settings.with(\.ditherSettings, settings.ditherSettings.with(\.threshold, Double(size)))
+        settings = settings.with(\.ditherSettings, settings.ditherSettings.with(\.strength, size))
         scheduleProcessing()
     }
 
@@ -160,7 +170,7 @@ public enum ToolPanel: String, CaseIterable, Identifiable {
     case none = "None"
     case effects = "Effects"
     case adjust = "Adjust"
-    case crt = "CRT"
+    case scanlines = "Scanlines"
     case luma = "Luma"
 
     public var id: Self { self }
@@ -169,7 +179,7 @@ public enum ToolPanel: String, CaseIterable, Identifiable {
         case .none: return "None"
         case .effects: return "Effects"
         case .adjust: return "Adjust"
-        case .crt: return "CRT"
+        case .scanlines: return "Scanlines"
         case .luma: return "Luma"
         }
     }
@@ -179,7 +189,7 @@ public enum ToolPanel: String, CaseIterable, Identifiable {
         case .none: return false
         case .effects: return true
         case .adjust: return true
-        case .crt: return mode == .dither || mode == .ascii
+        case .scanlines: return mode == .dither || mode == .ascii
         case .luma: return mode == .dither
         }
     }

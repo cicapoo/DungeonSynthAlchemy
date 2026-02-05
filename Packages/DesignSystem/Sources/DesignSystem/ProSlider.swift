@@ -180,9 +180,11 @@ public struct ProSlider: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel(label)
         .accessibilityValue(formattedValue)
+        .accessibilityHint("Swipe up or down to adjust \(label). Current value is \(formattedValue)")
         .accessibilityAdjustableAction { direction in
             adjustAccessibility(direction: direction)
         }
+        .accessibilityAddTraits(.allowsDirectInteraction)
     }
     
     // MARK: - Track Components
@@ -742,18 +744,6 @@ public extension ProSlider {
             step: 1,
             label: "Erosion",
             hapticProfile: .standard
-        )
-    }
-    
-    /// CRT Curve slider (0 to 100%)
-    static func crtCurve(value: Binding<Double>) -> ProSlider {
-        ProSlider(
-            value: value,
-            in: 0...100,
-            step: 1,
-            label: "CRT Curve",
-            hapticProfile: .standard,
-            formatStyle: .percentage
         )
     }
     

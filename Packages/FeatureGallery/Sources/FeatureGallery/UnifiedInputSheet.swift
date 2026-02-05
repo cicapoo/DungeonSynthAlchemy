@@ -1,10 +1,12 @@
+import AVFoundation
+import Foundation
 import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 import ImageProcessing
 
-/// Unified input sheet supporting multiple image sources (v3.1)
-/// SAFETY: Outputs UIImage that feeds into existing EditorView, preserving v3.0 pipeline
+/// Unified input sheet supporting multiple media sources (v3.2)
+/// SAFETY: Outputs MediaSelection that feeds into existing EditorView pipeline
 public struct UnifiedInputSheet: View {
   public enum InputTab: String, CaseIterable, Identifiable {
     case library = "Library"
@@ -32,10 +34,10 @@ public struct UnifiedInputSheet: View {
   @State private var selectedSymbol: String?
   
   private let imageGenerator: ImageGenerator?
-  private let onImageSelected: (UIImage, Data?) -> Void
+  private let onMediaSelected: (MediaSelection) -> Void
   
-  public init(onImageSelected: @escaping (UIImage, Data?) -> Void) {
-    self.onImageSelected = onImageSelected
+  public init(onMediaSelected: @escaping (MediaSelection) -> Void) {
+    self.onMediaSelected = onMediaSelected
     self.imageGenerator = try? ImageGenerator()
   }
   
@@ -66,7 +68,7 @@ public struct UnifiedInputSheet: View {
           }
         }
       }
-      .navigationTitle("Select Image")
+      .navigationTitle("Select Media")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -77,7 +79,7 @@ public struct UnifiedInputSheet: View {
       }
       .sheet(isPresented: $showingDocumentPicker) {
         DocumentPicker { url in
-          loadImageFromFile(url: url)
+          loadMediaFromFile(url: url)
         }
       }
     }
@@ -91,8 +93,9 @@ public struct UnifiedInputSheet: View {
         // Use system photo picker via UIApplication
         let picker = UIImagePickerController()
         picker.sourceType = .photoLibrary
-        picker.delegate = PhotoPickerDelegate { image, data in
-          onImageSelected(image, data)
+        picker.mediaTypes = [UTType.image.identifier, UTType.movie.identifier]
+        picker.delegate = MediaPickerDelegate { selection in
+          onMediaSelected(selection)
           dismiss()
         }
 
@@ -137,7 +140,7 @@ public struct UnifiedInputSheet: View {
       
       Spacer()
       
-      Text("Import images from Files app")
+      Text("Import media from Files app")
         .font(.caption)
         .foregroundColor(.secondary)
     }
@@ -186,7 +189,7 @@ public struct UnifiedInputSheet: View {
                 generator: imageGenerator!,
                 time: generationTime
               ) { image in
-                onImageSelected(image, nil)
+                onMediaSelected(.image(image, nil, nil))
                 dismiss()
               }
             }
@@ -221,21 +224,40 @@ public struct UnifiedInputSheet: View {
       if let data = try? await item.loadTransferable(type: Data.self),
          let image = UIImage(data: data) {
         await MainActor.run {
-          onImageSelected(image, data)
+          onMediaSelected(.image(image, data, nil))
           dismiss()
         }
       }
     }
   }
   
-  private func loadImageFromFile(url: URL) {
+  private func loadMediaFromFile(url: URL) {
     guard url.startAccessingSecurityScopedResource() else { return }
     defer { url.stopAccessingSecurityScopedResource() }
     
-    if let data = try? Data(contentsOf: url),
+    let type = UTType(filenameExtension: url.pathExtension)
+    if type?.conforms(to: .image) == true,
+       let data = try? Data(contentsOf: url),
        let image = UIImage(data: data) {
-      onImageSelected(image, data)
+      onMediaSelected(.image(image, data, nil))
       dismiss()
+      return
+    }
+
+    if type?.conforms(to: .movie) == true {
+      let tempURL = FileManager.default.temporaryDirectory
+        .appendingPathComponent(UUID().uuidString)
+        .appendingPathExtension(url.pathExtension.isEmpty ? "mov" : url.pathExtension)
+      if (try? FileManager.default.copyItem(at: url, to: tempURL)) != nil {
+        let asset = AVAsset(url: tempURL)
+        Task {
+          let preview = generateVideoPreview(for: asset)
+          await MainActor.run {
+            onMediaSelected(.video(asset, preview))
+            dismiss()
+          }
+        }
+      }
     }
   }
   
@@ -255,7 +277,7 @@ public struct UnifiedInputSheet: View {
         symbolImage.draw(in: rect)
       }
       
-      onImageSelected(image, nil)
+      onMediaSelected(.image(image, nil, nil))
       dismiss()
     }
   }
@@ -364,19 +386,44 @@ private struct GenerativePreviewCard: View {
   }
 }
 
-// MARK: - Photo Picker Delegate
+// MARK: - Video Preview Helper
 
-private class PhotoPickerDelegate: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-  let onImageSelected: (UIImage, Data?) -> Void
+private func generateVideoPreview(for asset: AVAsset) -> UIImage? {
+  let generator = AVAssetImageGenerator(asset: asset)
+  generator.appliesPreferredTrackTransform = true
+  let time = CMTime(seconds: 0, preferredTimescale: 600)
+  if let cgImage = try? generator.copyCGImage(at: time, actualTime: nil) {
+    return UIImage(cgImage: cgImage)
+  }
+  return nil
+}
 
-  init(onImageSelected: @escaping (UIImage, Data?) -> Void) {
-    self.onImageSelected = onImageSelected
+// MARK: - Media Picker Delegate
+
+private class MediaPickerDelegate: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+  let onSelect: (MediaSelection) -> Void
+
+  init(onSelect: @escaping (MediaSelection) -> Void) {
+    self.onSelect = onSelect
   }
 
-  func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+  func imagePickerController(
+    _ picker: UIImagePickerController,
+    didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]
+  ) {
+    if let mediaType = info[.mediaType] as? String,
+       mediaType == UTType.movie.identifier,
+       let url = info[.mediaURL] as? URL {
+      let asset = AVAsset(url: url)
+      let preview = generateVideoPreview(for: asset)
+      onSelect(.video(asset, preview))
+      picker.dismiss(animated: true)
+      return
+    }
+
     if let image = info[.originalImage] as? UIImage,
        let data = image.jpegData(compressionQuality: 1.0) {
-      onImageSelected(image, data)
+      onSelect(.image(image, data, nil))
     }
     picker.dismiss(animated: true)
   }
@@ -392,7 +439,7 @@ private struct DocumentPicker: UIViewControllerRepresentable {
   let onPick: (URL) -> Void
   
   func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.image])
+    let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.image, .movie])
     picker.delegate = context.coordinator
     return picker
   }
