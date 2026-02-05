@@ -39,6 +39,7 @@ public final class VideoProcessor {
     private let ciContext: CIContext
     private var textureCache: CVMetalTextureCache?
     private let syncManager: UniversalSynchronizationManager?
+    private let texturePool: TexturePool
 
     public init?(device: MTLDevice) {
         self.device = device
@@ -53,6 +54,7 @@ public final class VideoProcessor {
         CVMetalTextureCacheCreate(kCFAllocatorDefault, nil, device, nil, &cache)
         self.textureCache = cache
         self.syncManager = UniversalSynchronizationManager(device: device)
+        self.texturePool = TexturePool(device: device)
     }
 
     public func export(

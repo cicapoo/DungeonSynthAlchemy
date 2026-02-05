@@ -158,6 +158,9 @@ final class MetalDitherer {
   
   // v5.0.0: Argument Buffer Manager (iOS 26+)
   private let parameterManager: UniversalParameterManager
+  
+  // v5.1.0: Texture Pool (iOS 26+) - Phase 4.1 optimization
+  private let texturePool: TexturePool
 
   // Current algorithm state (for pipeline switching)
   private var currentAlgorithm: DitherMethod = .bayer
@@ -378,6 +381,10 @@ final class MetalDitherer {
       } else {
         print("[MetalDitherer] Using legacy setBytes() for parameter passing (iOS 17-25)")
       }
+      
+      // v5.1.0: Initialize Texture Pool (iOS 26+) - Phase 4.1 optimization
+      self.texturePool = TexturePool(device: device)
+      print("[MetalDitherer] Texture Pool initialized for memory optimization")
     } catch {
       print("Metal Init Error: \(error)")
       return nil
@@ -402,7 +409,24 @@ final class MetalDitherer {
       mipmapped: false
     )
     descriptor.usage = [.shaderRead, .shaderWrite]
-    return device.makeTexture(descriptor: descriptor)
+    
+    // v5.1.0: Use texture pool for temporary textures (Phase 4.1)
+    return texturePool.acquireTexture(descriptor: descriptor)
+  }
+  
+  /// Return a temporary texture to the pool for reuse
+  func returnTexture(_ texture: MTLTexture) {
+    texturePool.returnTexture(texture)
+  }
+  
+  /// Clean up unused textures from the pool
+  func cleanupTexturePool() {
+    texturePool.cleanupUnusedTextures()
+  }
+  
+  /// Get texture pool statistics for monitoring
+  func getTexturePoolStats() -> TexturePool.PoolStatistics {
+    return texturePool.getStatistics()
   }
 
   private static func createFallbackDepth(device: MTLDevice) -> MTLTexture? {

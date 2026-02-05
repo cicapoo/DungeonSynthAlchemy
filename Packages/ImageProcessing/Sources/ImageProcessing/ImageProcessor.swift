@@ -18,6 +18,7 @@ public final class ImageProcessor {
     private let ciContext = CIContext()
     private let maxBaseDimension: CGFloat
     private let syncManager: UniversalSynchronizationManager?
+    private let texturePool: TexturePool
 
     public init?() {
         guard let device = MTLCreateSystemDefaultDevice(),
@@ -35,6 +36,7 @@ public final class ImageProcessor {
         self.imageGenerator = try? ImageGenerator(device: device)
         self.maxBaseDimension = Self.baseMaxDimension(for: device)
         self.syncManager = UniversalSynchronizationManager(device: device)
+        self.texturePool = TexturePool(device: device)
     }
 
     // MARK: - Main Processing Method
